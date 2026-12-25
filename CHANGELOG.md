@@ -12,3 +12,4 @@
 - 26 passing tests. Added durable dialogue, per-contact STOP, correction handling and end-to-end service tests with PostgreSQL and an isolated transport double. No live writes claimed from these tests.
 - 28 default tests passed, plus 300 of 300 public outcome checks with an offline TMS double and fixed legal dates. Includes one reminder then desk handoff, two-agent claim contention and human replies. The replay informed development and is not a blind benchmark.
 - Added evaluator, chat and operator endpoints, protected browser mutations, health probes and job lifecycle. Passed 30 local tests with the private pilot excluded.
+- Passed an opt-in hosted TMS run through the evaluator routes. Six separate shipments, repeat confirmations, one matching event and matching shipment state each.
