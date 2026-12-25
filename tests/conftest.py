@@ -1,9 +1,10 @@
 import os
 from pathlib import Path
+
+import pytest
+from cryptography.fernet import Fernet
 from dotenv import dotenv_values
 from sqlalchemy.engine import make_url
-from cryptography.fernet import Fernet
-import pytest
 
 values = dotenv_values(Path(".env"))
 test_url = os.getenv("TEST_DATABASE_URL") or values.get("TEST_DATABASE_URL")

@@ -1,31 +1,33 @@
 """Persistent workflow records. Secrets and message text use authenticated encryption."""
 
-from datetime import datetime, timezone
-from uuid import uuid4
 from contextlib import contextmanager
+from datetime import UTC, datetime
+from uuid import uuid4
+
 from sqlalchemy import (
-    Column,
-    Integer,
-    String,
-    DateTime,
-    LargeBinary,
     Boolean,
+    CheckConstraint,
+    Column,
+    DateTime,
     ForeignKey,
-    UniqueConstraint,
     ForeignKeyConstraint,
     Index,
-    CheckConstraint,
+    Integer,
+    LargeBinary,
+    String,
+    UniqueConstraint,
     create_engine,
     event,
     inspect,
     text,
 )
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
-from .config import settings, seal
+
+from .config import seal, settings
 
 
 def now():
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def uid():

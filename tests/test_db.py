@@ -1,7 +1,8 @@
 import pytest
-from app.db import Tenant, Case, Contact, Operation, transaction, now, audit, Entry
-from app.config import seal, reveal, digest
 from sqlalchemy.exc import IntegrityError
+
+from app.config import digest, reveal, seal
+from app.db import Case, Contact, Entry, Operation, Tenant, audit, now, transaction
 
 
 def test_storage_and_constraints():
