@@ -10,3 +10,4 @@
 - Eleven tests passed including concurrent callers with lost acknowledgement, stale success and restart after an expired dispatch lease. Unknown work is verified without inventing a new booking key.
 - Added a local character n-gram classifier, typed decisions and reviewed-response templates. Nineteen tests passed across modules. Sports questions mentioning today exposed false date extraction. Added a topic guard and retested. No external inference credential was available.
 - 26 passing tests. Added durable dialogue, per-contact STOP, correction handling and end-to-end service tests with PostgreSQL and an isolated transport double. No live writes claimed from these tests.
+- 28 default tests passed, plus 300 of 300 public outcome checks with an offline TMS double and fixed legal dates. Includes one reminder then desk handoff, two-agent claim contention and human replies. The replay informed development and is not a blind benchmark.
