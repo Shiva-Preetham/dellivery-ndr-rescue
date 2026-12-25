@@ -8,3 +8,4 @@
 - Five tests passed. Verified an isolated sandbox tenant returned 50 events, next page 2, and a matching open NDR and shipment. Added explicit handling of 429, transient GETs and uncertain writes.
 - Eight tests passed. Independently checked pilot address components, relative slots on a Monday test clock and final affirmative turns against the supplied data. Full conversation behavior still requires testing.
 - Eleven tests passed including concurrent callers with lost acknowledgement, stale success and restart after an expired dispatch lease. Unknown work is verified without inventing a new booking key.
+- Added a local character n-gram classifier, typed decisions and reviewed-response templates. Nineteen tests passed across modules. Sports questions mentioning today exposed false date extraction. Added a topic guard and retested. No external inference credential was available.
