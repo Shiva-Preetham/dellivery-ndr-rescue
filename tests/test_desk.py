@@ -47,3 +47,18 @@ def test_race(monkeypatch):
     desk.manage(t, cid, owner, "reply", info["version"], "address")
     assert desk.detail(t, cid, owner)["events"][-2]["role"] == "operator"
     assert desk.queue(tms.tenant_for("other", "eval"))["total"] == 0
+
+
+def test_mixed_queue_and_reclaim(monkeypatch):
+    t = desk.demo()
+    server = Sandbox(monkeypatch)
+    for awb in ("example-0001", "example-0002"):
+        server.add(t, awb, "ADDRESS_ISSUE")
+        cid, _ = dialogue.start(t, awb)
+    dialogue.turn(t, cid, "STOP")
+    assert desk.queue(t)["total"] == 2
+    row = desk.queue(t, suffix="0001")["cases"][0]
+    held = desk.manage(t, row["id"], "expired", "claim", row["version"])
+    assert held["reclaimable"]
+    assert desk.manage(t, row["id"], "new", "claim", held["version"])["mine"]
+    assert not dialogue.turn(t, row["id"], "yes")

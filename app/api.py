@@ -299,8 +299,9 @@ def cases(
     locale: str | None = None,
     offset: int = Query(0, ge=0),
     limit: int = Query(25, ge=1, le=100),
+    suffix: str | None = Query(None, max_length=4),
 ):
-    return desk.queue(user(request, "ops").tenant, reason, state, urgency, locale, offset, limit)
+    return desk.queue(user(request, "ops").tenant, reason, state, urgency, locale, offset, limit, suffix)
 
 
 @api.get("/ops/metrics")

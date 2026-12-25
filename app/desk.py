@@ -7,7 +7,7 @@ from sqlalchemy import or_, select
 
 from . import dialogue, operations, tms
 from .config import digest, reveal, settings
-from .db import Attempt, Case, Contact, Entry, Operation, Tenant, audit, now, transaction
+from .db import Attempt, Case, Contact, Entry, Grant, Operation, Tenant, audit, now, transaction
 from .language import say
 
 SAFE_REPLIES = (
@@ -140,7 +140,7 @@ def card(c, stamp, suppressed=False):
     }
 
 
-def queue(t, reason=None, state=None, urgency=None, locale=None, offset=0, limit=25):
+def queue(t, reason=None, state=None, urgency=None, locale=None, offset=0, limit=25, suffix=None):
     stamp = now()
     with transaction() as s:
         query = (
@@ -152,6 +152,8 @@ def queue(t, reason=None, state=None, urgency=None, locale=None, offset=0, limit
             query = query.where(Case.reason == reason)
         if locale:
             query = query.where(Case.language == locale)
+        if suffix:
+            query = query.where(Case.suffix == suffix)
         rows = s.execute(query.order_by(Case.attempted, Case.id)).all()
         cards = [card(c, stamp, bool(blocked)) for c, blocked in rows]
     cards = [
@@ -161,7 +163,7 @@ def queue(t, reason=None, state=None, urgency=None, locale=None, offset=0, limit
         key=lambda r: (
             {"overdue": 0, "urgent": 1, "due": 2}.get(r["contact"], 3),
             r["state"] not in ("review", "waiting"),
-            r["due_at"] if r["contact"] != "posted" else -r["posted_at"].timestamp(),
+            r["due_at"].timestamp() if r["contact"] != "posted" else -r["posted_at"].timestamp(),
         )
     )
     return {"cases": cards[offset : offset + limit], "total": len(cards), "server_now": stamp}
@@ -208,6 +210,7 @@ def detail(t, cid, owner):
         blocked = bool(s.get(Contact, c.contact).suppressed)
         obj = card(c, now(), blocked)
         obj["mine"] = c.owner == owner
+        obj["reclaimable"] = bool(c.owner and not active_owner(s, c))
         obj["events"] = [
             {
                 "seq": e.seq,
@@ -245,6 +248,14 @@ def mask(text):
     return text
 
 
+def active_owner(s, c):
+    return s.scalar(
+        select(Grant.id).where(
+            Grant.id == c.owner, Grant.tenant == c.tenant, Grant.purpose == "ops", Grant.expires > now()
+        )
+    )
+
+
 def manage(t, cid, owner, action, version, reply=None):
     with transaction() as s:
         c = load_case(s, t, cid, True)
@@ -253,8 +264,10 @@ def manage(t, cid, owner, action, version, reply=None):
         if s.get(Contact, c.contact, with_for_update=True).suppressed:
             raise tms.Problem("SUPPRESSED", 409)
         if action == "claim":
-            if c.owner or c.state in ("resolved", "closed", "stopped", "writing"):
+            if (c.owner and active_owner(s, c)) or c.state in ("resolved", "closed", "stopped", "writing"):
                 raise tms.Problem("NOT_CLAIMABLE", 409)
+            if c.owner:
+                audit(s, c, "owner_session_expired")
             c.owner = owner
             c.draft = None
             c.escalated = c.escalated or now()
