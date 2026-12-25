@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ 'Operations' if ops else 'Customer chat' }} · Dellivery Rescue</title>
+<link rel="stylesheet" href="/static/app.css">
+<script type="module" src="/static/{{ 'ops' if ops else 'chat' }}.js"></script>
+</head>
+<body>
+{% macro parcel() %}
+<svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><path fill="#126353" d="M20 1 38 10v20L20 39 2 30V10Z"/><path fill="none" stroke="#fff" stroke-width="2" d="m3 11 17 9 17-9M20 20v18"/><path fill="#ffa865" d="M9 6.5 27 16v9l5-2.5v-9l-18-9Z"/></svg>
+{% endmacro %}
+<header><div class="bar"><a class="brand" href="/">{{ parcel() }}Dellivery <span>Rescue</span></a>
+<nav><a href="/chat" {% if not ops %}aria-current="page"{% endif %}>Customer chat</a><a href="/ops" {% if ops %}aria-current="page"{% endif %}>Operations</a></nav>
+<span class="pilot"><i></i> Sandbox</span></div></header>
+<div id="notice" role="alert" hidden></div>
+{% if not ops %}
+<main class="customer">
+<aside id="setup">
+<div class="eyebrow">Delivery simulator</div>
+<h1>Try a recovery</h1>
+<p>Pick a missed delivery to open a customer chat with the rescue assistant.</p>
+<div id="scenarios" aria-label="Delivery scenarios"></div>
+<label class="field" for="locale">Chat language</label><select id="locale" aria-label="Chat language"></select>
+<p class="small">Use sample details only. Confirmed changes update the sandbox shipment.</p>
+<button id="newCase" hidden>Start new chat</button>
+</aside>
+<section class="panel chat">
+<div class="head"><div class="avatar">{{ parcel() }}</div><div><strong>Dellivery Assist</strong><small id="identity">WhatsApp-style simulation</small></div>
+<button class="quiet" id="switch" hidden>New chat</button></div>
+<div class="paper" id="thread">
+<div id="welcome">
+<img src="/static/van.svg" width="320" height="176" alt="">
+<h2 id="subject">Customer unreachable</h2>
+<p id="prompt"></p>
+<button id="launch">Start conversation <span aria-hidden="true">→</span></button>
+</div>
+<div id="log" role="log" aria-label="Messages"></div>
+<div id="typing" class="bubble" hidden>•••</div>
+</div>
+<div id="tools" hidden>
+<div id="status" role="status"></div>
+<div id="actions"></div>
+<form id="composer"><input id="text" aria-label="Message" autocomplete="off" maxlength="1500" required>
+<button aria-label="Send message"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 9-18 9 3-9zM6 12h15"/></svg></button></form>
+<div class="options"><button id="slots"></button><button id="help"></button><button id="stop"></button></div>
+</div>
+</section></main>
+<dialog id="picker"><form method="dialog"><button class="quiet" aria-label="Close">×</button></form><h2 id="pickTitle"></h2><p id="hint"></p><div id="choices"></div></dialog>
+{% else %}
+<main class="office">
+<form id="login" class="panel" hidden><div class="eyebrow">Operations</div><h1>Desk sign in</h1>
+<label for="password">Operator password</label><input id="password" type="password" required autocomplete="current-password"><button>Sign in</button></form>
+<section id="desk" hidden>
+<div class="row"><h1>Recovery desk</h1><small id="sync"></small><button id="logout" class="quiet">Sign out</button></div>
+<div id="metrics"></div>
+<p class="small" id="definition"></p>
+<div class="workspace">
+<section class="panel queue">
+<div class="row"><h2>First contact</h2><span id="count"></span></div>
+<form id="filters"><input name="suffix" maxlength="4" placeholder="Last 4 of AWB" aria-label="Shipment suffix"><select name="state" aria-label="Status"></select><select name="reason" aria-label="Scenario"></select><select name="locale" aria-label="Language"></select><select name="urgency" aria-label="Contact deadline"></select><button>Filter</button></form>
+<div id="list"></div>
+<div class="row pages"><button id="prev" class="quiet">Previous</button><button id="next" class="quiet">Next</button></div>
+</section>
+<section class="panel detail" id="detail"><h2>Case timeline</h2><p>Open a shipment to inspect its conversation and write-back history.</p></section>
+</div></section></main>
+{% endif %}
+</body></html>

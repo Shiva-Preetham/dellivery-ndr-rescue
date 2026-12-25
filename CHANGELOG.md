@@ -14,3 +14,4 @@
 - Added evaluator, chat and operator endpoints, protected browser mutations, health probes and job lifecycle. Passed 30 local tests with the private pilot excluded.
 - Passed an opt-in hosted TMS run through the evaluator routes. Six separate shipments, repeat confirmations, one matching event and matching shipment state each.
 - Fixed mixed deadline sorting, added shipment suffix filtering and made abandoned ownership reclaimable without reviving automation. Passed 31 local tests.
+- Added the simulator, persistent message history, five-language slot controls, human support and opt-out. Chrome checked a Telugu draft across reload and one confirmed write with fixture transport.

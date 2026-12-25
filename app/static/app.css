@@ -1,0 +1,106 @@
+:root{font-family:"Segoe UI",system-ui,sans-serif;color:#183830;background:#f4f6f2;--green:#106451;--line:#dce5df;--muted:#5c706b}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+[hidden]{display:none!important}
+button,select,input{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);background:white;padding:11px 14px;min-width:0}
+button,select{cursor:pointer}
+button{background:var(--green);color:white;border-color:transparent;font-weight:600;transition:background .15s}
+button:hover{background:#084637}
+button:disabled{opacity:.55;cursor:wait}
+button.quiet,.options button{background:#edf5f1;color:var(--green)}
+.quiet:hover,.options button:hover{background:#dbede6}
+:focus-visible{outline:3px solid #d77b33;outline-offset:2px}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar,main{max-width:1240px;margin:auto;padding:0 5vw}
+.bar,.brand,.row,.head,nav,.pilot,.options,#actions,#composer{display:flex;align-items:center;gap:12px}
+.bar{min-height:78px;justify-content:space-between}
+a{text-decoration:none;color:inherit}
+.brand{font-size:21px;font-weight:750;letter-spacing:-.8px;gap:6px}
+.brand svg{margin-right:5px}
+.brand span{font-weight:500;color:var(--green)}
+nav,.pilot{font-size:14px;font-weight:600;color:var(--muted)}
+nav a,.pilot{padding:9px 15px;border-radius:24px}
+nav a:hover,nav [aria-current]{background:#e3f2eb;color:var(--green)}
+.pilot{border:1px solid var(--line);font-size:13px;gap:8px}
+i{height:8px;width:8px;border-radius:50%;background:#e6873e}
+main.customer{max-width:1150px;display:grid;grid-template-columns:320px 1fr;gap:clamp(28px,5vw,80px);padding-block:clamp(22px,5vh,70px);align-items:center}
+.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:750;color:var(--green);margin-bottom:8px}
+h1{font-size:34px;letter-spacing:-1.2px;margin-bottom:12px;line-height:1.17}
+h2{font-size:23px;letter-spacing:-.6px;margin-bottom:8px}
+p{font-size:15px;line-height:1.55;color:var(--muted)}
+small,.small{display:block;color:var(--muted);font-size:13px;line-height:1.5}
+#scenarios{display:grid;gap:8px;margin:23px 0}
+#scenarios button{display:flex;gap:14px;align-items:center;color:#324e47;border:1px solid var(--line);font-size:15px;background:white;text-align:left;padding:14px 15px}
+#scenarios svg{stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;width:21px;height:21px}
+#scenarios button[aria-pressed=true],#scenarios button:hover{background:#e5f4ec;color:#075542;border-color:#2d806a}
+#scenarios button[aria-pressed=true]:after{content:"✓";margin-left:auto}
+label{font-size:14px;font-weight:600}
+aside select,#login input,#newCase{display:block;width:100%;margin:8px 0 16px}
+#newCase{margin:16px 0 0}
+.panel,dialog{background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 10px 35px #1a4c400a}
+.chat{display:flex;flex-direction:column;height:clamp(610px,79dvh,805px);min-width:0}
+.head{background:#10584d;color:white;padding:17px 22px;flex:none}
+.head small{color:#c1e2d9;margin-top:3px}
+.avatar{background:#faf8ee;border-radius:50%;display:grid;place-items:center;width:46px;height:46px;flex:none}
+.avatar svg{width:29px}
+#switch{display:none;margin-left:auto}
+.paper{flex:1;overflow:auto;background-color:#f1ede3;background-image:radial-gradient(#93877020 1px,transparent 1.2px);background-size:15px 15px;padding:20px;display:flex;flex-direction:column}
+#welcome{margin:auto;text-align:center}
+#welcome img{width:100%;max-width:330px;height:auto;margin:0 auto 18px}
+#welcome p{max-width:300px;margin:auto}
+#welcome button{margin-top:25px;padding:14px 24px}
+#log{display:flex;flex-direction:column;gap:10px}
+.day{margin:0 auto 12px;background:#ffffffbb;padding:4px 12px;border-radius:6px;font-size:12px}
+.bubble{align-self:flex-start;max-width:82%;overflow-wrap:anywhere;white-space:pre-line;background:white;box-shadow:0 1px 2px #19372e1a;border-radius:3px 15px 15px;padding:11px 14px 7px;font-size:15px;line-height:1.5}
+.bubble time{font-size:11px;display:block;text-align:right;color:#62746b;margin-top:3px}
+.customer.bubble{align-self:flex-end;background:#cff3d2;border-radius:15px 3px 15px 15px;margin:0}
+#typing{margin-top:10px;letter-spacing:3px;animation:pulse .9s infinite alternate}
+@keyframes pulse{to{opacity:.55}}
+#tools{padding:14px;background:white}
+#composer input{flex:1;border-radius:25px;padding:12px 18px;background:#f6f8f6}
+#composer button{border-radius:50%;width:46px;height:46px;display:grid;place-content:center}
+.options{gap:6px;flex-wrap:wrap;margin-top:10px}
+.options button{font-size:13px;padding:8px 11px}
+.options #stop{margin-left:auto;color:#994132;background:transparent}
+#status{font-weight:600;color:var(--green);text-align:center}
+#status:not(:empty),#actions:not(:empty){margin-bottom:14px}
+#actions{gap:8px;flex-wrap:wrap;font-size:14px;overflow-wrap:anywhere}
+#actions strong{flex:auto}
+dialog{overflow:auto;max-width:min(94vw,480px);width:100%;padding:24px;color:inherit}
+dialog::backdrop{background:#0b332c66}
+dialog form{float:right}
+#choices strong{display:block;margin:18px 0 8px}
+#choices button{margin:3px;font-size:14px;padding:10px}
+#notice{position:fixed;z-index:5;top:8px;left:50%;transform:translateX(-50%);box-shadow:0 6px 25px #44251022;background:#fff2df;color:#873818;padding:14px 20px;border-radius:12px;width:max-content;max-width:95vw;pointer-events:none}
+@media(max-width:850px){
+  main.customer{grid-template-columns:255px 1fr;gap:18px;padding-inline:18px}
+  .pilot{display:none}
+}
+@media(max-width:700px){
+  .bar{padding:9px 14px;min-height:60px}
+  .brand{font-size:16px}
+  .brand svg{width:29px;margin:0}
+  nav{font-size:13px;gap:0}
+  nav a{padding:7px}
+  nav [aria-current]{display:none}
+  main.customer{display:block;padding:18px}
+  h1{font-size:27px}
+  #scenarios{margin:14px 0;gap:6px}
+  #scenarios button{padding:10px 12px;font-size:14px}
+  .chat{height:auto;margin-top:16px}
+  .head,.paper{padding:12px}
+  #welcome img,#welcome p,#welcome h2,body:not(.active) .head{display:none}
+  #welcome,#welcome button{margin:0;width:100%}
+  body:not(.active) .paper{padding:0}
+  .active main.customer{padding:0}
+  .active aside{display:none}
+  .active.choosing aside{display:block;padding:14px}
+  .active.choosing .chat{height:auto}
+  .active.choosing .paper,.active.choosing #tools{display:none}
+  .active .chat{border-radius:0;border:0;margin:0;height:calc(100dvh - 61px)}
+  #switch{display:block;font-size:12px;white-space:nowrap;padding:9px}
+  .head small{font-size:11px}
+  .bubble{max-width:91%}
+  #tools{padding:10px}
+  .options button{padding:8px;font-size:12px}
+}
