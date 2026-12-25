@@ -1,0 +1,6 @@
+# Engineering log
+
+## 25 December 2026
+
+- Rechecked the initial documentation-only repository and recorded the execution plan.
+- Selected Python 3.12 with uv locking, PostgreSQL and isolated test data. Prepared a private local configuration and an unprivileged application role on a separate development cluster. No existing cluster settings were changed.

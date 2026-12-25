@@ -1,0 +1,23 @@
+# Local input and runtime state
+PHASE-1.md
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+*.log
+*.zip
+*.jsonl
+*.pem
+*.key
+*.sqlite*
+coverage.xml
+.coverage
+htmlcov/
+test-results/
+artifacts/
+.local/
+node_modules/
