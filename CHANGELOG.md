@@ -6,3 +6,4 @@
 - Selected Python 3.12 with uv locking, PostgreSQL and isolated test data. Prepared a private local configuration and an unprivileged application role on a separate development cluster. No existing cluster settings were changed.
 - Applied the initial Alembic migration on two local PostgreSQL databases. Schema drift check clean. Storage, rollback, immutable payload and competing-operation constraints passed one integration test.
 - Five tests passed. Verified an isolated sandbox tenant returned 50 events, next page 2, and a matching open NDR and shipment. Added explicit handling of 429, transient GETs and uncertain writes.
+- Eight tests passed. Independently checked pilot address components, relative slots on a Monday test clock and final affirmative turns against the supplied data. Full conversation behavior still requires testing.
