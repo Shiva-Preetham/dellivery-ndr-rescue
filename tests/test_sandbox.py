@@ -14,7 +14,7 @@ from app.main import app
 
 
 @pytest.mark.skipif(os.getenv("RUN_TMS_SANDBOX") != "1", reason="live sandbox disabled")
-def test_live():
+def test_live(monkeypatch):
     response = tms.client.post("sandbox/tenants", json={"name": "NDR integration checks"})
     response.raise_for_status()
     key = response.json()["api_key"]
@@ -31,6 +31,17 @@ def test_live():
         (0, "STOP", "opt-out"),
     ]
     failures = []
+    real_write = tms.write
+    lost = []
+
+    def discard_first_ack(*args):
+        result = real_write(*args)
+        if not lost:
+            lost.append(True)
+            raise tms.Problem("SIMULATED_LOST_ACK")
+        return result
+
+    monkeypatch.setattr(tms, "write", discard_first_ack)
     with TestClient(app) as api:
         for i, (reason, text, action) in enumerate(samples):
             if i == 3:
@@ -62,4 +73,4 @@ def test_live():
                 failures.append((action, reply.status_code, [(op.state, op.error) for op in ops]))
             else:
                 print(tms.REASONS[reason], action, "verified once", flush=True)
-    assert not failures
+    assert lost and not failures

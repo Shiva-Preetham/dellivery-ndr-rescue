@@ -1,12 +1,15 @@
 """Write-ahead ledger. A TMS acknowledgement is never sufficient evidence."""
 
+import random
+import time
 from datetime import timedelta
 
 from sqlalchemy import func, select
 
 from . import tms
 from .config import digest, reveal, seal
-from .db import Attempt, Case, Contact, Operation, audit, now, transaction
+from .db import Attempt, Case, Contact, Entry, Operation, audit, now, transaction
+from .language import say, summary
 from .policy import valid_target
 
 EVENTS = {
@@ -90,9 +93,11 @@ def finish(op, state, error=None):
         current = s.get(Operation, op.id, with_for_update=True)
         if current.generation != op.generation:
             return current.state
+        if state == "UNKNOWN" and current.generation >= 3:
+            state = "REVIEW"
         current.state = state
         current.error = error
-        current.lease = None
+        current.lease = now() + timedelta(seconds=30 * current.generation) if state == "UNKNOWN" else None
         if state == "SUCCEEDED":
             current.verified = now()
             if op.action != "opt-out":
@@ -101,6 +106,19 @@ def finish(op, state, error=None):
                 if c.state != "stopped":
                     c.state = "resolved"
             audit(s, c, "verified", EVENTS[op.action])
+            # Commit the receipt with the decision, including a successful read after restart.
+            if (
+                op.action != "opt-out"
+                and not c.owner
+                and c.state == "resolved"
+                and not s.get(Contact, c.contact, with_for_update=True).suppressed
+            ):
+                receipt = "verified:" + op.id
+                if not s.scalar(select(Entry.id).filter_by(case_id=c.id, ref=receipt)):
+                    text = say(
+                        c.language, op.action + "_ok", summary(c.language, op.action, reveal(op.payload))
+                    )
+                    audit(s, c, "message", text, "bot", receipt)
         else:
             if c.state != "stopped":
                 c.state = "review"
@@ -182,6 +200,8 @@ def execute(op_id, verify_only=False):
             if verify_only or delta or fresh != baseline or not valid_target(op.action, payload):
                 break
             # Replay at most once, same confirmed body and key, only on unchanged evidence.
+            if not index:
+                time.sleep(random.uniform(0.25, 0.6))
         return finish(op, "REVIEW", "AMBIGUOUS_EFFECT")
     except tms.Problem as exc:
         record(op, "uncertain", exc.code)

@@ -8,7 +8,7 @@ from sqlalchemy.dialects.postgresql import insert
 from . import operations, policy, tms
 from .config import digest, reveal, seal
 from .db import Case, Contact, Entry, Operation, audit, now, transaction
-from .language import LANGS, OPENERS, detect, interpret, say
+from .language import LANGS, OPENERS, detect, interpret, say, summary
 
 
 def messages(s, c, after=0):
@@ -98,14 +98,6 @@ def open_chat(s, c):
 
 def start(tenant, awb):
     return intake(tenant, tms.ndr(tenant, awb), tms.shipment(tenant, awb))
-
-
-def summary(lang, action, payload):
-    if action == "reattempt":
-        return payload["date"] + " · " + say(lang, payload["slot"])
-    if action == "address":
-        return ", ".join(payload[k] for k in ("line1", "landmark", "city", "pincode"))
-    return say(lang, action)
 
 
 def propose(c, intent, fields, pin_ok):
@@ -232,16 +224,16 @@ def turn(tenant, cid, text, *, version=None, revision=None, request_id=None, sel
     with transaction() as s:
         c = s.get(Case, cid, with_for_update=True)
         op = s.get(Operation, op_id)
-        receipt = "receipt:" + op.id
+        receipt = "review:" + op.id
         previous = s.scalar(select(Entry).filter_by(case_id=c.id, ref=receipt))
         if op.action == "opt-out":
             # One inline acknowledgement of local suppression, never an outbound follow-up.
             return [say(c.language, "stop")]
-        if previous:
-            return []
         if status == "SUCCEEDED":
-            target = reveal(op.payload)
-            result = say(c.language, op.action + "_ok", summary(c.language, op.action, target))
-            return publish(s, c, result, receipt)
-        publish(s, c, say(c.language, "review"), receipt)
+            verified = s.scalar(select(Entry).filter_by(case_id=c.id, ref="verified:" + op.id))
+            if c.owner or s.get(Contact, c.contact, with_for_update=True).suppressed:
+                return []
+            return [reveal(verified.body)] if verified else []
+        if not previous:
+            publish(s, c, say(c.language, "review"), receipt)
     raise tms.Problem("NEEDS_REVIEW")

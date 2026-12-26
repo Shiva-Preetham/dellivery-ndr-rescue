@@ -190,3 +190,11 @@ COPY = {
 
 def say(locale, key, *args):
     return COPY[key].split("|")[LANGS.index(locale)].format(*args)
+
+
+def summary(lang, action, payload):
+    if action == "reattempt":
+        return payload["date"] + " · " + say(lang, payload["slot"])
+    if action == "address":
+        return ", ".join(payload[k] for k in ("line1", "landmark", "city", "pincode"))
+    return say(lang, action)

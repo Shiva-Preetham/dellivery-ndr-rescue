@@ -73,3 +73,40 @@ def test_expired_lease_never_resends(queued, monkeypatch):
         op.state = "EXECUTING"
     monkeypatch.setattr(tms, "write", lambda *a: pytest.fail("sent twice"))
     assert operations.execute(queued) == "REVIEW"
+
+
+def test_late_verification_commits_one_receipt(monkeypatch, queued):
+    from app.config import reveal
+    from app.db import Entry
+
+    initial = {"timeline": [], "opted_out": False, "status": "NDR"}
+    reads = [initial]
+    writes = []
+
+    def get(*args):
+        if not reads:
+            raise tms.Problem("TMS_UNAVAILABLE")
+        return reads.pop()
+
+    monkeypatch.setattr(tms, "shipment", get)
+    monkeypatch.setattr(tms, "write", lambda *a: writes.append(a[3]))
+    assert operations.execute(queued) == "UNKNOWN"
+    with transaction() as s:
+        s.get(Operation, queued).lease = now() - timedelta(seconds=1)
+    reads.append(
+        dict(
+            initial,
+            timeline=[{"event": "REATTEMPT_SCHEDULED"}],
+            status="REATTEMPT_SCHEDULED",
+            next_attempt={k: writes[0][k] for k in ("date", "slot")},
+        )
+    )
+    from app import desk
+
+    desk.recover()
+    desk.recover()
+    with transaction() as s:
+        bot = s.scalars(select(Entry).filter_by(role="bot")).all()
+        assert len(writes) == len(bot) == 1
+        assert "scheduled" in reveal(bot[0].body)
+        assert s.get(Operation, queued).state == "SUCCEEDED"

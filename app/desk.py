@@ -99,7 +99,8 @@ def recover():
                 or_(
                     (Operation.state == "EXECUTING") & (Operation.lease < now()),
                     (Operation.state == "PENDING") & (Operation.created < now() - timedelta(seconds=90)),
-                    Operation.state == "UNKNOWN",
+                    (Operation.state == "UNKNOWN")
+                    & or_(Operation.lease.is_(None), Operation.lease <= now()),
                 )
             )
             .order_by(Operation.created)

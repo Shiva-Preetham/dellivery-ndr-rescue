@@ -20,3 +20,4 @@
 
 - Added desktop and mobile desk views, filters, contact timing, guarded replies, read-only verification and metrics. Two Chrome tests passed including delivery of the operator reply in a separate session.
 - Rejected stale cross-tab actions including STOP. Kept historical posts in the audit stream and start silence timers for old synthetic backlog at first view. New live cases use posting time. 32 local tests passed.
+- Added backoff before same-key retry, delayed read-only recovery and a regression test for one durable late receipt. 33 default tests passed. Hosted retest with simulated lost acknowledgement blocked by tenant provisioning HTTP 500. A separate real POST returned 500 twice, with two unchanged reads and an honest review state.
