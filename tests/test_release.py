@@ -81,3 +81,28 @@ def test_preflight(monkeypatch, capsys):
     monkeypatch.setattr(tms, "page", lambda t: ([dict(sample, ndr_id="changed")], None))
     with pytest.raises(tms.Problem, match="INCONSISTENT_TMS"):
         preflight.checks()
+
+
+def test_platform_origin(monkeypatch):
+    monkeypatch.delenv("PUBLIC_ORIGIN", raising=False)
+    monkeypatch.setenv("RENDER_EXTERNAL_URL", "https://example.onrender.com")
+    assert Settings(_env_file=None, secure_cookies=True).public_origin == "https://example.onrender.com"
+    assert (
+        Settings(_env_file=None, secure_cookies=True, public_origin="https://example.org").public_origin
+        == "https://example.org"
+    )
+
+
+def test_single_service_start(monkeypatch):
+    from app import serve
+
+    calls = []
+    monkeypatch.setenv("PORT", "9578")
+    monkeypatch.setenv("MIGRATE_ON_START", "true")
+    monkeypatch.setattr(serve.command, "upgrade", lambda config, version: calls.append(version))
+    monkeypatch.setattr(serve.uvicorn, "run", lambda target, **opts: calls.append(opts["port"]))
+    assert serve.start() == 0
+    assert calls == ["head", 9578]
+    monkeypatch.setenv("MIGRATE_ON_START", "false")
+    assert serve.start() == 0
+    assert calls == ["head", 9578, 9578]

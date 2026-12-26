@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import json
+import os
 from urllib.parse import urlsplit
 
 from cryptography.fernet import Fernet
@@ -14,7 +15,9 @@ class Settings(BaseSettings):
     data_key: SecretStr
     ops_password: SecretStr = Field(min_length=16)
     tms_api_key: SecretStr = SecretStr("")
-    public_origin: str = "http://127.0.0.1:8765"
+    public_origin: str = Field(
+        default_factory=lambda: os.getenv("RENDER_EXTERNAL_URL", "http://127.0.0.1:8765")
+    )
     secure_cookies: bool = True
     eval_enabled: bool = False
     jobs_enabled: bool = False

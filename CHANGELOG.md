@@ -34,3 +34,4 @@
 - Checked guarded release settings, migration revisions and credential decryption. The local preflight passed real feed, NDR and shipment consistency checks without a TMS write.
 - Verified that a persistent 500 leaves one stable key across three attempts, a localized Telugu review after reload, no active confirm button and an accessible opt-out. Removed the duplicate overlay from this flow.
 - 68 tests passed locally with 300 public example outcomes, five Chrome tests and a process restart. Linux CI passed on 082b128. Final hosted tenant provisioning still returned 500. Verified 19 Markdown files and 20 diagrams.
+- Phase 7. Added opt-in migrations before serving on the host port and use Render’s external URL if PUBLIC_ORIGIN is absent. All 11 release tests passed.
