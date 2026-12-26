@@ -119,3 +119,26 @@ def test_handoff(browser):
     assert not sandbox.calls
     ops.click("#logout")
     expect(ops.locator("#login")).to_be_visible()
+
+
+def test_language_switch_preserves_draft(browser):
+    instance, origin, sandbox = browser
+    page = instance.new_page(viewport={"width": 1280, "height": 800})
+    page.goto(origin)
+    page.click("#launch")
+    page.click("#slots")
+    page.locator("#choices button").first.click()
+    expect(page.locator("#actions")).to_contain_text("Confirm")
+    for language, label in [
+        ("hi", "सुबह"),
+        ("hinglish", "Subah"),
+        ("ta", "காலை"),
+        ("te", "ఉదయం"),
+        ("en", "Morning"),
+    ]:
+        page.select_option("#locale", language)
+        expect(page.locator("#actions strong")).to_contain_text(label.lower())
+        page.click("#slots")
+        expect(page.locator("#choices")).to_contain_text(label)
+        page.locator("#picker form button").click()
+    assert not sandbox.calls

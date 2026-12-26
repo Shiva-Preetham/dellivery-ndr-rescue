@@ -27,7 +27,7 @@ function tick(){
 function renderList(result){
   delta=Date.parse(result.server_now)-Date.now();
   $('sync').textContent='Updated '+time(result.server_now)+' IST';
-  $('count').textContent=result.total+' cases';
+  $('count').textContent=result.total+(result.total===1?' case':' cases');
   $('prev').disabled=offset===0;
   $('next').disabled=offset+25>=result.total;
   const list=$('list');

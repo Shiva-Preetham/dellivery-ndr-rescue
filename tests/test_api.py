@@ -102,3 +102,54 @@ def test_demo_replenishes_without_reopening_handoffs(monkeypatch):
         assert response.status_code == 200
         assert calls == ["CUSTOMER_REFUSED"]
         assert response.json()["state"] == "collect"
+
+
+def test_same_external_id_separate_consent(monkeypatch):
+    server = Sandbox(monkeypatch)
+    left = tms.tenant_for("tenant-left", "eval")
+    right = tms.tenant_for("tenant-right", "eval")
+    server.add(left, "identical", "CUSTOMER_REFUSED")
+    server.add(right, "identical", "COD_NOT_READY")
+    base = "/api/eval/conversations"
+    with TestClient(app) as b:
+
+        def open_chat(key):
+            data = b.post(base, json={"awb": "identical", "tms_api_key": key}).json()
+            return base + "/" + data["conversation_id"] + "/messages"
+
+        first = open_chat("tenant-left")
+        second = open_chat("tenant-right")
+        assert b.post(first, json={"text": "STOP"}).json()["messages"]
+        assert b.post(second, json={"text": "pay online"}).json()["messages"]
+        assert not b.post(first, json={"text": "yes"}).json()["messages"]
+        assert b.post(second, json={"text": "yes"}).json()["messages"]
+        assert server.snapshots[left, "identical"]["opted_out"]
+        assert server.snapshots[left, "identical"]["payment_mode"] == "COD"
+        assert server.snapshots[right, "identical"]["payment_mode"] == "PREPAID_PENDING"
+        assert not server.snapshots[right, "identical"]["opted_out"]
+
+
+def test_stale_decision_and_reused_request(monkeypatch):
+    server = Sandbox(monkeypatch)
+    tenant = desk.demo()
+    row = server.add(tenant, "order", "CUSTOMER_REFUSED")
+    dialogue.intake(tenant, row, auto=False)
+    with TestClient(app, headers=HEAD) as browser:
+        c = browser.post("/api/demo/session", json={"reason": row["reason_code"]}).json()
+        browser.headers["X-Case"] = c["id"]
+        msg = {"request_id": str(uuid4()), "version": c["version"], "text": "return my order"}
+        endpoint = "/api/chat/messages"
+        proposed = browser.post(endpoint, json=msg).json()
+        assert browser.post(endpoint, json=msg).json()["version"] == proposed["version"]
+        assert browser.post(endpoint, json=dict(msg, text="yes")).status_code == 409
+        revised = browser.post(
+            endpoint, json={"request_id": str(uuid4()), "version": proposed["version"], "text": "no"}
+        ).json()
+        stale = {
+            "version": revised["version"],
+            "request_id": str(uuid4()),
+            "revision": proposed["revision"],
+            "decision": "confirm",
+        }
+        assert browser.post("/api/chat/decision", json=stale).status_code == 409
+        assert not server.calls

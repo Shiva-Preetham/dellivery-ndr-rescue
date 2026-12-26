@@ -24,3 +24,4 @@
 - Added negation, competing action and STOP precedence tests. Filtering by authored terms exposed three Tamil prepaid misses. Added support for the inflected word and reran the pilot. 43 tests passed including Chrome and 300 example outcomes. Live test excluded.
 - Documented implementation differences from the original schema and API proposals, recorded tradeoffs and risks and parsed 18 Mermaid diagrams across the repository.
 - Added PowerShell setup, variable reference, deployment and rollback checks and a milestone tracker with remaining gates. Parsed the PowerShell blocks and checked dependency lock consistency.
+- 46 tests passed including three Chrome flows and private replay. The separate hosted test is still blocked. A second live browser check used an imported demo shipment and confirmed the operator reply reached the Telugu customer session.
