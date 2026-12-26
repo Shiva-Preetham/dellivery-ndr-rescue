@@ -1,6 +1,6 @@
 # PostgreSQL data model
 
-**Design contract.** No migration has run. PostgreSQL owns local decisions and evidence. The TMS owns shipment facts. The only workload needing an external write is a confirmed customer change or a consent withdrawal. A screen refresh never initiates one.
+**Original design proposal.** The [running schema](../../ARCHITECTURE.md) consolidates several entities below. PostgreSQL owns local decisions and evidence. The TMS owns shipment facts. The only workload needing an external write is a confirmed customer change or a consent withdrawal. A screen refresh never initiates one.
 
 ## Relationships
 

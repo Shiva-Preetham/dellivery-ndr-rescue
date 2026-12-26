@@ -1,5 +1,7 @@
 # API and screen contracts
 
+For the implemented browser contract and differences from this design, see [running architecture](../../ARCHITECTURE.md).
+
 Only the two evaluator POSTs are fixed by the [assignment](https://indiaaiopen.acciojob.com/aiopen/). Everything else in this document is proposed. UTF-8 JSON over HTTPS, same-origin browser sessions, ISO dates and offset-aware timestamps. The service generates all IDs. A customer never selects a tenant, mutation URL, external operation key or sender role. No secrets in examples.
 
 ## Evaluator boundary

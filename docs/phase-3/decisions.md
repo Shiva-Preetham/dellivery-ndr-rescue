@@ -1,0 +1,29 @@
+# Architecture decisions and release risks
+
+Updated 26 December 2026. Read [running architecture](../../ARCHITECTURE.md) before the original [schema](data-model.md) and [screen proposal](api.md).
+
+| Decision | Choice and consequence | Rejected alternative and reason |
+|---|---|---|
+| 01 · Runtime | Python 3.12, FastAPI, typed forms and sync HTTPX. Run one ASGI process plus worker thread | Multiple microservices introduce message delivery and deployment risks for a single engineer |
+| 02 · Persistence | PostgreSQL, SQLAlchemy and Alembic. Commit decisions before external calls | SQLite and process-only locks cannot provide the chosen multi-writer row lock and advisory lock semantics |
+| 03 · Domain | Case aggregate with draft, ordered entries, separate contact suppression, operation and attempts | Parallel message, proposal, shipment snapshot and reporting stores invite drift at pilot scale |
+| 04 · Channel | Jinja and native JS simulation with strict cookies and foreground polling | Real messaging needs provider enrollment and consent. A separate SPA or socket service adds release overhead |
+| 05 · AI | Local classifier with direct controls, slots, structured fields, conservative abstention and fixed localized copy | Sarvam was a candidate. No validated API credentials or remote privacy review. Unrestricted generated promises or mutation tools are unsafe |
+| 06 · Intake | Poll one page per scan lease, rescan after final page, direct lookup for evaluation | Webhook-only intake can lose events. Page churn can still shift records until next scan |
+| 07 · Write safety | Immutable operation, lease, generation fence, fresh read and baseline delta | Blind retries, changed intent under old keys and treating POST as truth conflict with [sandbox evidence](../phase-2/tms.md) |
+| 08 · Identity | Random grants, keyed digests, encrypted context and bodies, separate evaluation and demo authorities | Public shipment lookup and shared evaluator credentials expose cases. A real courier deployment needs verified recipient identity and individual staff accounts |
+| 09 · Human control | Claim under lock, freeze automation, choose localized approved replies, explicit reclaim after expiry | Unrestricted staff text could make unauthorized promises. Supervisor overrides and bot resumption need separate controls |
+| 10 · Priority and outcomes | Deadline order, then review and waiting priority. Display posted late separately. Current all-import metrics | Opaque lead scoring and savings projections have no reliable delivered labels. No analytic warehouse for this cohort |
+| 11 · Release | One always-on service plus durable PostgreSQL, manual migration gate and smoke test | Sleeping hosts cannot reliably poll. Hosting and spend remain unapproved |
+| 12 · Backlog | Historical demo first contact is posted on import and marked late. Follow-up waits for assignment when the NDR was already over 30 minutes old at ingestion | Automatically transferring every unassigned historical simulation to staff after one hour exhausts the reviewer pool. Fresh reports use original posting time |
+
+## Threat and reliability review
+
+- Treat every field as untrusted. Only fixed-origin HTTPS TMS calls can receive the tenant key. No browser enters a production AWB or arbitrary URL. Messages render through textContent. CSP denies inline script and framing. Disable access and proxy path logs because conversation IDs are bearer secrets. Keep traces and body capture off.
+- Never put raw names, addresses, tokens or credentials in metrics. Chat transcript and snapshots are encrypted at application level. System event summaries and redacted attempts remain visible. Desk masking is heuristic and incomplete for arbitrary names. Use synthetic data only. The application lacks a deletion scheduler. Restrict backups and purge grants, credentials, cases and logs under a documented retention plan after the judging window. Keep suppression as long as continued contact is possible.
+- Same-origin and custom header checks, strict cookies and purpose-bound grants limit browser abuse. One shared operator credential, local per-process throttling, no database row-level security, no independent staff MFA and no external penetration assessment. Set trusted proxy IP handling, edge body limits and abuse controls before public access. Require a separate tenant key for evaluator testing.
+- Locks serialize local decisions. No database lock spans an HTTP call. A remote write already dispatched cannot be recalled on STOP. Never retry it on different intent. TMS-wide withdrawal remains uncertain until verified. A rejected or missing opt-out needs staff review even though local contact is blocked.
+- The queue scans an entire filtered cohort before pagination. The worker processes up to 100 due cases per sweep. Historical first-contact lateness and missed pages under changing offsets are visible limitations. A malformed page can stall a scan. Monitor worker progress separately from process health. At higher volume, move filters and aggregates to database queries and isolate worker throughput.
+- Prioritize verified effects, consent and hooks first. Timeline, ownership, analytics and first contact are release evidence. The five-language slot picker and ticking queue share the mandatory paths. No claim of a full replay console, external LLM parity, brand administration, real WhatsApp, delivery proof or guaranteed scores.
+
+**Review conclusion.** The implementation can be inspected in one process and tested with real PostgreSQL and a controlled TMS. A remote outage is a distinct release blocker. A clean install, public HTTPS smoke run, real hosted write recheck and participant review remain necessary for submission. The [engineering log](../../CHANGELOG.md) and [workflow diagrams](workflows.md) record the implementation and verification trail.
