@@ -20,7 +20,7 @@ STOP = r"^(?:please\s+)?(?:stop(?:\s+(?:bhejna band karo|messaging(?: me)?|sendi
 NO_MONEY = r"refund|discount|free (?:delivery|shipping)|cashback|coupon|छूट|रिफंड|தள்ளுபடி|பணத்தைத் திருப்பி|డిస్కౌంట్|తగ్గింపు|రిఫండ్"
 ABUSE = r"idiot|useless|go to hell|bekaar|pagal|बेकार|பயனற்ற|వెధవ"
 HELP = r"\b(?:human|operator|talk to (?:a )?(?:person|agent)|customer care|support agent|insaan|agent)\b|इंसान|प्रतिनिधि|மனித|உதவியாளர்|మానవ|సిబ్బంది"
-PAY = r"prepaid|online|upi|payment link|ऑनलाइन|यूपीआई|ஆன்லைன்|யுபிஐ|ఆన్‌లైన్|ఆన్లైన్|యూపీఐ"
+PAY = r"prepaid|online|\bupi\b|payment link|ऑनलाइन|यूपीआई|ஆன்லைன|யுபிஐ|ఆన్‌లైన్|ఆన్లైన్|యూపీఐ"
 RETURN = r"\bcancel\b|\breturn (?:it|this|the order|my order)\b|don't want (?:it|this)|do not want (?:it|this)|wapas|वापस|रद्द|ரத்து|திருப்பி அனுப்ப|రద్దు|వాపస్|తిరిగి పంప|vaddu"
 YES = r"yes(?:[, ]+(?:correct|please|confirm|go ahead|do it|that's correct))?|confirm(?:ed)?|correct|ok(?:ay)?|haan(?: sahi hai)?|han|हाँ(?:,? सही है)?|हां(?:,? सही है)?|ஆம்(?:,? சரி)?|சரி|అవును(?:,? సరే|,? సరైనదే)?|సరే|avunu|sare"
 NO = r"no|nope|change|edit|revise|nahi|नहीं|இல்லை|కాదు|మార్చు"
@@ -121,7 +121,10 @@ def valid_target(action, payload):
 
 def control(text):
     v = text.strip().casefold()
-    if re.fullmatch(STOP, v):
+    if re.fullmatch(STOP, v) or re.search(
+        r"^(?:please )?(?:stop (?:messaging|texting|contacting|sending messages)|unsubscribe|do not (?:message|contact|text) me|opt out)\b",
+        v,
+    ):
         return "stop"
     if re.search(NO_MONEY, v):
         return "no_promise"

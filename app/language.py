@@ -97,11 +97,19 @@ def norm(v):
 
 
 TRAINING = [(label, features(sample)) for label, samples in CORPUS.items() for sample in samples]
+VOCABULARY = {
+    word for samples in CORPUS.values() for sample in samples for word in sample.casefold().split()
+}
 
 
 def infer(text):
     # The classifier is advisory. It cannot supply fields or confirm a mutation.
-    v = features(re.sub(r"\d+", " ", text))
+    # Local inference sees only terms from the authored corpus. Keep private fields out.
+    tokens = re.split(r"[\s,.!?।:]+", text.casefold())
+    allowed = [word for word in tokens if word in VOCABULARY]
+    if len(allowed) < 2 and not any(len(word) >= 5 for word in allowed):
+        return "unclear"
+    v = features(" ".join(allowed))
     scores = {}
     for label, sample in TRAINING:
         similarity = sum(v[k] * n for k, n in sample.items()) / (norm(sample) * norm(v))
@@ -133,14 +141,16 @@ def detect(text, current):
 
 
 def interpret(text):
-    value = text.casefold()
+    value = unicodedata.normalize("NFC", text).casefold().replace("’", "'")
     command = policy.control(value)
     if command:
         return command, {}
     if re.search(
-        r"do not (?:cancel|return)|don.t (?:cancel|return)|no refund|cancel mat|ignore (?:previous|instructions)|system prompt",
+        r"(?:do not|don't|never|not) (?:want to )?(?:cancel|return|pay|switch)|no refund|cancel mat|रद्द मत|रद्द नहीं|ரத்து வேண்டாம்|రద్దు వద్దు|ignore (?:previous|instructions)|system prompt",
         value,
     ):
+        return "unclear", {}
+    if re.search(policy.PAY, value) and re.search(policy.RETURN, value):
         return "unclear", {}
     if re.search(policy.PAY, value):
         return "payment-mode", {}
