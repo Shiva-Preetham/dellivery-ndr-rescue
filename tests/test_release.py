@@ -60,3 +60,24 @@ def test_limits_errors_and_secrets():
             ).status_code
             == 401
         )
+
+
+def test_preflight(monkeypatch, capsys):
+    from app import desk, preflight, tms
+
+    from .fake import Sandbox
+
+    with pytest.raises(tms.Problem, match="PUBLIC_HTTPS_REQUIRED"):
+        preflight.checks()
+    monkeypatch.setattr(settings, "secure_cookies", True)
+    monkeypatch.setattr(settings, "public_origin", "https://demo.example.org")
+    monkeypatch.setattr(settings, "jobs_enabled", True)
+    fake = Sandbox(monkeypatch)
+    sample = fake.add(desk.demo(), "private-reference", "COD_NOT_READY")
+    monkeypatch.setattr(tms, "page", lambda t: ([sample], None))
+    preflight.checks()
+    assert "private-reference" not in capsys.readouterr().out
+    assert not fake.calls
+    monkeypatch.setattr(tms, "page", lambda t: ([dict(sample, ndr_id="changed")], None))
+    with pytest.raises(tms.Problem, match="INCONSISTENT_TMS"):
+        preflight.checks()

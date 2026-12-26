@@ -31,3 +31,4 @@
 - Added production configuration checks and privacy headers on refusals, limited mutation traffic and preserved STOP priority. Eight release guard tests passed. Initial Linux release workflow passed, including a read-only container startup and database checks.
 - Chrome completed each recovery type in a different language against controlled transport. Fixed stalled feed pages, stale restarts after an external change, expired UI controls and release of a late-resolved case. 60 default tests passed.
 - Verified the same session cookie, ordered transcript, pending confirmation and request deduplication after replacing Uvicorn. Rechecked two held bookings without resending. A fresh live browser booking returned three TMS 500s and three unchanged reads and stayed in review.
+- Checked guarded release settings, migration revisions and credential decryption. The local preflight passed real feed, NDR and shipment consistency checks without a TMS write.
