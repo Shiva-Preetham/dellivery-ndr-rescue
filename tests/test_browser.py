@@ -3,14 +3,14 @@
 import os
 import socket
 import time
-from threading import Thread
 from pathlib import Path
+from threading import Thread
 
 import pytest
 import uvicorn
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect, sync_playwright
 
-from app import dialogue, desk, tms
+from app import desk, dialogue, tms
 from app.config import settings
 from app.main import app, limits
 
@@ -84,3 +84,38 @@ def test_picker(browser):
     page.click("#stop")
     expect(page.locator("#status")).to_contain_text("ఆపబడ్డాయి")
     assert sandbox.calls[-1][1] == "opt-out"
+
+
+def test_handoff(browser):
+    instance, origin, sandbox = browser
+    chat = instance.new_page()
+    chat.goto(origin)
+    chat.select_option("#locale", "en")
+    chat.click("#launch")
+    chat.fill("#text", "Can I get a refund?")
+    chat.press("#text", "Enter")
+    expect(chat.locator("#log")).to_contain_text("can't offer")
+    chat.click("#help")
+    expect(chat.locator("#status")).to_contain_text("Waiting")
+    ops = instance.new_page(viewport={"width": 1440, "height": 940})
+    ops.goto(origin + "/ops")
+    ops.fill("#password", settings.ops_password.get_secret_value())
+    ops.click("#login button")
+    expect(ops.locator("#list .case")).to_have_count(5)
+    clock = ops.locator("[data-due]").first
+    before = clock.text_content()
+    expect(clock).not_to_have_text(before)
+    ops.locator(".case").filter(has_text="0000").click()
+    ops.get_by_text("Take over").click()
+    expect(ops.locator(".controls select")).to_be_visible()
+    ops.select_option(".controls select", "slot")
+    ops.get_by_text("Send reply").click()
+    expect(chat.locator(".operator")).to_contain_text("Morning", timeout=9000)
+    expect(ops.locator("#detail")).to_contain_text("Morning")
+    shot(ops, "operations")
+    ops.select_option("select[name=state]", "human")
+    ops.click("#filters button")
+    expect(ops.locator("#list .case")).to_have_count(1)
+    assert not sandbox.calls
+    ops.click("#logout")
+    expect(ops.locator("#login")).to_be_visible()

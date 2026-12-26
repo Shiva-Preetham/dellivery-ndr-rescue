@@ -15,3 +15,4 @@
 - Passed an opt-in hosted TMS run through the evaluator routes. Six separate shipments, repeat confirmations, one matching event and matching shipment state each.
 - Fixed mixed deadline sorting, added shipment suffix filtering and made abandoned ownership reclaimable without reviving automation. Passed 31 local tests.
 - Added the simulator, persistent message history, five-language slot controls, human support and opt-out. Chrome checked a Telugu draft across reload and one confirmed write with fixture transport.
+- Added desktop and mobile desk views, filters, contact timing, guarded replies, read-only verification and metrics. Two Chrome tests passed including delivery of the operator reply in a separate session.

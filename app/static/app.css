@@ -104,3 +104,47 @@ dialog form{float:right}
   #tools{padding:10px}
   .options button{padding:8px;font-size:12px}
 }
+
+.office{padding:32px 24px}
+#login{max-width:400px;margin:8vh auto;padding:32px}
+.row{justify-content:space-between;flex-wrap:wrap}
+.row h1,.row h2{margin:0}
+#sync{margin-left:auto}
+#metrics,.workspace,#filters{display:grid;gap:12px;margin:18px 0}
+#metrics{grid-template-columns:repeat(6,1fr)}
+#metrics div{padding:16px;border-radius:14px}
+#metrics strong{display:block;font-size:23px;margin-top:4px;color:var(--green)}
+.workspace{grid-template-columns:1.1fr 1fr;align-items:start;gap:20px}
+.workspace section{padding:22px;min-width:0;max-height:76vh;overflow:auto}
+#filters{grid-template-columns:repeat(3,1fr);font-size:14px;gap:6px}
+#filters>*{padding:9px}
+#count{color:var(--muted);font-size:14px}
+.case{color:inherit;background:white;border-radius:0;border-top:1px solid var(--line);padding:14px 10px;font-weight:400;display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;gap:8px;overflow-wrap:anywhere}
+.case:hover,.case[aria-pressed=true]{background:#eff7f2}
+.case div:last-child{text-align:right;flex:none}
+.case small{margin-top:5px}
+.badge{background:#e7edea;border-radius:12px;font-size:12px;padding:3px 9px;text-transform:capitalize;font-weight:600}
+.badge.waiting,.badge.review{background:#ffecd2;color:#874104}
+.badge.resolved,.badge.human{background:#d6f2e4;color:#065941}
+.attention{color:#a54922}
+.pages{margin-top:16px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.controls select{width:100%}
+.operation,.event{overflow-wrap:anywhere;padding:12px 14px;margin:8px 0;border-radius:10px;background:#f5f6f4;font-size:14px}
+.event.customer{background:#e3f2eb}
+.event.system{background:none;border-left:2px solid #cedbd7;border-radius:0;padding-block:4px;color:var(--muted)}
+.event small{margin-bottom:3px}
+.operation{border:1px solid #cbdad4}
+@media(max-width:950px){
+ #metrics{grid-template-columns:repeat(3,1fr)}
+ #filters{grid-template-columns:1fr 1fr}
+}
+@media(max-width:850px){
+ .workspace{grid-template-columns:1fr}
+ .office{padding:20px 12px}
+ .workspace section{padding:15px}
+ #metrics{gap:6px}
+ #metrics div{padding:10px}
+ #metrics strong{font-size:18px}
+ #metrics div{min-width:0;overflow-wrap:anywhere}
+}
