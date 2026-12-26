@@ -32,3 +32,4 @@
 - Chrome completed each recovery type in a different language against controlled transport. Fixed stalled feed pages, stale restarts after an external change, expired UI controls and release of a late-resolved case. 60 default tests passed.
 - Verified the same session cookie, ordered transcript, pending confirmation and request deduplication after replacing Uvicorn. Rechecked two held bookings without resending. A fresh live browser booking returned three TMS 500s and three unchanged reads and stayed in review.
 - Checked guarded release settings, migration revisions and credential decryption. The local preflight passed real feed, NDR and shipment consistency checks without a TMS write.
+- Verified that a persistent 500 leaves one stable key across three attempts, a localized Telugu review after reload, no active confirm button and an accessible opt-out. Removed the duplicate overlay from this flow.

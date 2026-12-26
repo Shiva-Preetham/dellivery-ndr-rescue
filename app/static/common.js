@@ -45,6 +45,7 @@ export async function api(path, data, method=data?'POST':'GET',caseId=''){
   if(!r.ok){
     const error=new Error(errors[result.error?.code]||'Request failed. Refresh to check the latest state.');
     error.status=r.status;
+    error.code=result.error?.code;
     throw error;
   }
   return result;

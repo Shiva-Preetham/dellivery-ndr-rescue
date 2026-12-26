@@ -71,7 +71,7 @@ dialog::backdrop{background:#0b332c66}
 dialog form{float:right}
 #choices strong{display:block;margin:18px 0 8px}
 #choices button{margin:3px;font-size:14px;padding:10px}
-#notice{position:fixed;z-index:5;top:8px;left:50%;transform:translateX(-50%);box-shadow:0 6px 25px #44251022;background:#fff2df;color:#873818;padding:14px 20px;border-radius:12px;width:max-content;max-width:95vw;pointer-events:none}
+#notice{margin:8px auto;background:#fff2df;color:#873818;padding:12px 16px;border-radius:12px;width:max-content;max-width:95vw}
 @media(max-width:850px){
   main.customer{grid-template-columns:255px 1fr;gap:18px;padding-inline:18px}
   .pilot{display:none}

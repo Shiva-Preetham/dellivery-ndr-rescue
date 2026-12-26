@@ -109,6 +109,7 @@ async function refresh(){
 }
 async function send(route,fields={}){
   if(busy)return;
+  let review=false;
   const launch=route==='start';
   const data=launch?{reason,locale:$('locale').value}:{request_id:crypto.randomUUID(),...fields};
   if(!launch&&route!=='stop')data.version=current.version;
@@ -121,10 +122,13 @@ async function send(route,fields={}){
     if(route==='messages'&&$('text').value.trim()===fields.text)$('text').value='';
     document.body.classList.remove('choosing');
   }catch(e){
+    review=e.code==='NEEDS_REVIEW';
     notice(e.message);
     if(current)$('locale').value=current.manual?current.language:'auto';
   }finally{processing(false);}
   if(current)await refresh();
+  // The stored, localized review message takes precedence over a transport alert.
+  if(review&&current?.state==='review'&&!failures)notice();
 }
 $('launch').onclick=$('newCase').onclick=()=>send('start');
 $('switch').onclick=()=>document.body.classList.toggle('choosing');

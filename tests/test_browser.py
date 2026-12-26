@@ -180,3 +180,32 @@ def test_scenario_matrix(browser):
         assert result["state"] == "resolved" and result["outcome"] == action
         assert len(sandbox.calls) == i + 1
         assert sandbox.calls[-1][:2] == (f"sample-{i:04d}", action)
+
+
+def test_browser_tms_outage(browser, monkeypatch):
+    from app import tms
+
+    instance, origin, _ = browser
+    attempts = []
+
+    def offline(*args):
+        attempts.append(args[-1])
+        raise tms.Problem("TMS_500")
+
+    monkeypatch.setattr(tms, "write", offline)
+    page = instance.new_page(viewport={"width": 390, "height": 820})
+    page.set_default_timeout(7500)
+    page.goto(origin)
+    page.select_option("#locale", "te")
+    page.click("#launch")
+    page.click("#slots")
+    page.locator("#choices button").last.click()
+    page.locator("#actions button").first.click()
+    expect(page.locator("#status")).to_contain_text("పరిశీలనలో ఉంది")
+    expect(page.locator("#notice")).to_be_hidden()
+    expect(page.locator("#actions button")).to_have_count(0)
+    page.reload()
+    expect(page.locator("#status")).to_contain_text("పరిశీలనలో ఉంది")
+    expect(page.locator("#stop")).to_be_visible()
+    assert len(attempts) == 3 and len(set(attempts)) == 1
+    shot(page, "outage-te")
