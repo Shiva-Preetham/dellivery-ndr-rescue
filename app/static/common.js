@@ -34,12 +34,13 @@ const errors={
   SESSION_REQUIRED:'Session expired. Please sign in again.',
   NO_FRESH_CASE:'No unused shipment is ready. Try a different scenario or retry in a moment.',
   STALE_VIEW:'This case changed. Read the latest messages before continuing.',
+  CASE_CHANGED:'Another tab opened a different chat. Reload before sending.',
   INVALID_SLOT:'That window has expired. Please pick again.',
   RATE_LIMIT:'Temporarily busy. Wait a minute before trying again.',
   NEEDS_REVIEW:'We could not verify the change. Support needs to check the shipment.'
 };
-export async function api(path, data, method=data?'POST':'GET'){
-  const r=await fetch('/api/'+path,{method,headers:{'X-NDR':'1','Content-Type':'application/json'},body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(45000)});
+export async function api(path, data, method=data?'POST':'GET',caseId=''){
+  const r=await fetch('/api/'+path,{method,headers:{'X-NDR':'1','X-Case':caseId,'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(45000)});
   const result=await r.json();
   if(!r.ok){
     const error=new Error(errors[result.error?.code]||'Request failed. Refresh to check the latest state.');

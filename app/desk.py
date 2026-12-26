@@ -3,7 +3,7 @@
 from datetime import timedelta
 from statistics import median
 
-from sqlalchemy import or_, select
+from sqlalchemy import case, or_, select
 
 from . import dialogue, operations, tms
 from .config import digest, reveal, settings
@@ -62,6 +62,9 @@ def sweep(t):
             tenant = s.get(Tenant, t, with_for_update=True)
             if tenant.scan_page == number:
                 tenant.scan_page = nxt or 1
+    # Historical sandbox records have no browser customer until first assignment.
+    # Preserve their true posted/late timestamps while starting the simulation clock on view.
+    timer = case((Case.attempted < Case.created - timedelta(minutes=30), Case.viewed), else_=Case.posted)
     with transaction() as s:
         pending = s.scalars(
             select(Case)
@@ -73,11 +76,11 @@ def sweep(t):
                 Case.replied.is_(None),
                 or_(
                     Case.posted.is_(None),
-                    Case.posted <= stamp - timedelta(minutes=settings.reminder_minutes),
+                    timer <= stamp - timedelta(minutes=settings.reminder_minutes),
                 ),
                 or_(
                     Case.reminded.is_(None),
-                    Case.posted <= stamp - timedelta(minutes=settings.handoff_minutes),
+                    timer <= stamp - timedelta(minutes=settings.handoff_minutes),
                 ),
             )
             .order_by(Case.attempted)

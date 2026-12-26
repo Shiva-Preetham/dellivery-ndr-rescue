@@ -69,7 +69,10 @@ async def safety(request: Request, call_next):
             and request.headers.get("content-type", "").split(";")[0] != "application/json"
         ):
             return error("JSON_REQUIRED", 415)
-        if int(request.headers.get("content-length", "0")) > 16384:
+        size = request.headers.get("content-length", "")
+        if request.method == "POST" and (not size.isdecimal() or len(size) > 12):
+            return error("LENGTH_REQUIRED", 411)
+        if size and (not size.isdecimal() or len(size) > 12 or int(size) > 16384):
             return error("BODY_TOO_LARGE", 413)
         if path in {"/api/demo/session", "/api/ops/session", "/api/eval/conversations"}:
             budget = limits[(request.client.host if request.client else "", path)]

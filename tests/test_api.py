@@ -47,6 +47,10 @@ def test_browser_boundary(monkeypatch):
         session = browser.post("/api/demo/session", json=data)
         assert session.status_code == 200, session.text
         current = session.json()
+        browser.headers["X-Case"] = "old-tab"
+        assert browser.post("/api/chat/stop", json={"request_id": str(uuid4())}).status_code == 409
+        assert not sandbox.calls
+        browser.headers["X-Case"] = current["id"]
         assert current["language"] == "te"
         choices = browser.get("/api/chat/slots").json()
         day = next(d for d in choices["days"] if d["slots"])
@@ -79,3 +83,22 @@ def test_browser_boundary(monkeypatch):
         assert browser.get("/api/ops/metrics").json()["rescued"] == 1
         assert browser.delete("/api/ops/session").is_success
         assert browser.get("/api/ops/metrics").status_code == 401
+
+
+def test_demo_replenishes_without_reopening_handoffs(monkeypatch):
+    server = Sandbox(monkeypatch)
+    tenant = desk.demo()
+    row = server.add(tenant, "fresh", "CUSTOMER_REFUSED")
+    calls = []
+
+    def feed(t, number):
+        assert t == tenant and number == 1
+        calls.append(row["reason_code"])
+        return [row], None
+
+    monkeypatch.setattr(tms, "page", feed)
+    with TestClient(app, headers=HEAD) as b:
+        response = b.post("/api/demo/session", json={"reason": row["reason_code"]})
+        assert response.status_code == 200
+        assert calls == ["CUSTOMER_REFUSED"]
+        assert response.json()["state"] == "collect"

@@ -110,7 +110,10 @@ def access(purpose, token):
 
 
 def user(req, purpose="chat"):
-    return access(purpose, req.cookies.get("ndr_" + purpose, ""))
+    g = access(purpose, req.cookies.get("ndr_" + purpose, ""))
+    if purpose == "chat" and req.method != "GET" and req.headers.get("x-case") != g.case_id:
+        raise tms.Problem("CASE_CHANGED", 409)
+    return g
 
 
 def output(lines):
@@ -146,8 +149,6 @@ def view(g, after=0):
         if obj["state"] == "confirm" and c.draft:
             d = reveal(c.draft)
             obj["proposal"] = dialogue.summary(c.language, d["action"], d["payload"])
-        if after == 0 and obj["messages"] and obj["messages"][0]["role"] == "bot":
-            obj["messages"][0]["text"] = say(c.language, dialogue.OPENERS[c.reason])
         return obj
 
 
@@ -180,6 +181,11 @@ def launch(data: Demo, response: Response):
                 if data.locale != "auto":
                     c.language = data.locale
                     c.manual = True
+                    if c.posted:
+                        # Keep the original opener in the audit stream.
+                        translated = say(c.language, dialogue.OPENERS[c.reason])
+                        if dialogue.messages(s, c)[0]["text"] != translated:
+                            dialogue.publish(s, c, translated, "translation")
                 dialogue.open_chat(s, c)
                 cid = c.id
                 break

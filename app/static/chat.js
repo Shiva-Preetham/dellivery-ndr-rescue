@@ -80,7 +80,8 @@ function render(data){
   $('composer').hidden=['stopped','resolved','closed','writing'].includes(state);
   for(const key of ['slots','help','stop']) $(key).textContent=tr(key);
   $('text').placeholder=tr('message');
-  $('slots').hidden=$('help').hidden=!['collect','confirm'].includes(state);
+  $('slots').hidden=!['collect','confirm'].includes(state);
+  $('help').hidden=!['collect','confirm','closed'].includes(state);
   $('stop').hidden=state==='stopped';
   $('thread').scrollTop=$('thread').scrollHeight;
 }
@@ -91,7 +92,12 @@ async function refresh(){
     const data=await api('chat');
     if(tick!==epoch)return;
     if(failures){failures=0;notice();}
-    if(current?.id!==data.id||current?.version!==data.version||current?.state!==data.state)render(data);
+    if(current&&current.id!==data.id){
+      $('picker').close();
+      notice('Another tab opened a different chat. Reload to continue.');
+      return;
+    }
+    if(current?.version!==data.version||current?.state!==data.state)render(data);
   }catch(e){
     if(tick!==epoch)return;
     if(e.status===401&&!current)return;
@@ -109,9 +115,9 @@ async function send(route,fields={}){
   processing(true);
   notice();
   try{
-    const result=await api(launch?'demo/session':'chat/'+route,data);
+    const result=await api(launch?'demo/session':'chat/'+route,data,'POST',current?.id);
     render(result);
-    if(route==='messages')$('text').value='';
+    if(route==='messages'&&$('text').value.trim()===fields.text)$('text').value='';
     document.body.classList.remove('choosing');
   }catch(e){
     notice(e.message);

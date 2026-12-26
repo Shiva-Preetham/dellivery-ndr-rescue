@@ -197,7 +197,7 @@ def turn(tenant, cid, text, *, version=None, revision=None, request_id=None, sel
             return []
         elif c.state == "writing":
             op_id = s.scalar(select(Operation.id).filter_by(case_id=cid, revision=c.revision))
-        elif intent == "help" and c.state not in ("review", "waiting"):
+        elif intent == "help" and c.state not in ("review", "waiting", "resolved"):
             c.state = "waiting"
             c.draft = None
             c.escalated = now()
