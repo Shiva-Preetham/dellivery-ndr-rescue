@@ -44,8 +44,8 @@ jobs:
           "$RUNNER_TEMP/tools/bin/uv" sync --locked --python 3.12
       - name: Static checks
         run: |
-          uv run --frozen ruff format --check app tests
-          uv run --frozen ruff check app tests
+          uv run --frozen ruff format --check app tests scripts
+          uv run --frozen ruff check app tests scripts
           for file in app/static/*.js; do node --input-type=module --check < "$file"; done
       - name: Database, API and Chrome
         env:
