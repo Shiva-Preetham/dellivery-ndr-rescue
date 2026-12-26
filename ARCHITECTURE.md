@@ -94,4 +94,10 @@ The two [evaluation bodies](docs/phase-3/api.md) remain unchanged. For the scree
 | M6 safety | stop, policy.control, grant checks | Contact suppression, Operation, encrypted Entry | test_policy, test_api, test_db, test_dialogue |
 | Engineering | [Setup and checks](CONTRIBUTING.md), health probes | Migration, release and [change log](CHANGELOG.md) | Repeat on a clean database before release |
 
-See [workflows and reconciliation](docs/phase-3/workflows.md), [decisions and risks](docs/phase-3/decisions.md), [execution plan](docs/engineering-plan.md) and [deployment](docs/deployment.md). Live hosting, independent security review and competition acceptance remain open.
+## Deployment trade-offs
+
+The [live service](https://dellivery-ndr-rescue-a0fm.onrender.com/) runs one Docker process on Render Free with a separate Neon Free PostgreSQL database in Singapore. An in-process worker avoids an extra service and shares transactional state with the API. It also stops when the web service sleeps. Database-backed cursors, leases and operations survive replacement. Polling and the first-contact target depend on the process being awake.
+
+Desk filters and metrics read imported data without consuming TMS quota. The current pilot computes aggregates in memory. At higher volumes move filtering and aggregation into SQL, separate the worker and replace the shared desk role with named accounts. The local classifier keeps inference offline but needs reviewed examples for unfamiliar phrases. Deterministic policy and confirmation remain authoritative.
+
+See [workflows and reconciliation](docs/phase-3/workflows.md), [decisions and risks](docs/phase-3/decisions.md), [execution plan](docs/engineering-plan.md) and [deployment](docs/deployment.md). Independent security review and competition acceptance remain open.

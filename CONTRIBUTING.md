@@ -62,7 +62,9 @@ Paste the key privately into .env and clear the clipboard. Never share a demo ke
 | DATA_KEY | Required stable Fernet key. Protect backups separately |
 | OPS_PASSWORD | Required operator password, minimum 16 characters. Only in local configuration or host secrets |
 | TMS_API_KEY | Dedicated synthetic demo tenant. No production data |
-| PUBLIC_ORIGIN | Exact browser origin, no trailing slash. Default http://127.0.0.1:8765 |
+| PUBLIC_ORIGIN | Exact origin without trailing slash. Defaults to RENDER_EXTERNAL_URL when present, otherwise http://127.0.0.1:8765 |
+| MIGRATE_ON_START | Default false. Set true for the single-instance Docker startup on Render. Local Alembic remains explicit |
+| PORT | Assigned by the host. The Docker runner defaults to 8000 |
 | SECURE_COOKIES | True outside loopback. False for local HTTP only |
 | EVAL_ENABLED | Default false. Enable on the intended evaluator instance |
 | JOBS_ENABLED | Default false. Enable with a demo key for scanning, reminders and recovery |
@@ -81,8 +83,8 @@ Visit [chat](http://127.0.0.1:8765/chat) and [desk](http://127.0.0.1:8765/ops). 
 ```powershell
 $py = (Resolve-Path .\.venv\Scripts\python.exe).Path
 Invoke-RestMethod http://127.0.0.1:8765/health/ready
-& $py -m ruff format --check app tests
-& $py -m ruff check app tests
+& $py -m ruff format --check app tests scripts
+& $py -m ruff check app tests scripts
 & $py -m pytest -q
 & $py -m pytest -q tests/test_operations.py tests/test_desk.py
 $env:RUN_BROWSER = '1'
@@ -109,7 +111,7 @@ Read [architecture](ARCHITECTURE.md), [execution plan](docs/engineering-plan.md)
 git status --short --branch
 git fetch origin
 git log --oneline -8
-& $py -m ruff format app tests
+& $py -m ruff format app tests scripts
 & $py -m pytest -q tests/test_policy.py
 git add -- app/policy.py tests/test_policy.py CHANGELOG.md
 git diff --cached --check

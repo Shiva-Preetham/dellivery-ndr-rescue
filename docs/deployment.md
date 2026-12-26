@@ -1,6 +1,31 @@
 # Deployment and outage checklist
 
-**Status** · Local loopback only. No public host, service charge or submission has been created. The [research comparison](phase-2/technology.md) covers candidate hosts.
+**Live pilot, 26 December 2026** · [Customer chat](https://dellivery-ndr-rescue-a0fm.onrender.com/) · [Readiness](https://dellivery-ndr-rescue-a0fm.onrender.com/health/ready) · [Operations](https://dellivery-ndr-rescue-a0fm.onrender.com/ops)
+
+## Active free deployment
+
+GitHub main feeds one Docker web service on Render Free in Singapore. Neon Free in the same region holds PostgreSQL data across service restarts. The HTTPS origin above is the base for both evaluator routes. Use synthetic records only.
+
+1. Build the root Dockerfile from the reviewed revision. Select Free, keep one replica and use the image command. Render assigns PORT. A push to main can initiate a new build. Check the release workflow and deployed revision separately.
+2. In Render's private environment set DATABASE_URL to the direct Neon PostgreSQL URI with TLS, DATA_KEY to a stable Fernet key, OPS_PASSWORD to a dedicated random password and TMS_API_KEY to the synthetic demo credential. Keep the grader key separate. Avoid simultaneous independent ledgers on one demo tenant.
+3. Set MIGRATE_ON_START, SECURE_COOKIES, EVAL_ENABLED and JOBS_ENABLED to true. Omit PUBLIC_ORIGIN so the service reads RENDER_EXTERNAL_URL. For a different domain set the exact HTTPS origin without a trailing slash. Never upload a developer .env or set TEST_DATABASE_URL here.
+4. [Startup](../app/serve.py) runs Alembic before Uvicorn. On migration failure it exits. Verify /health/live and /health/ready, then confirm that case counts increase and the desk can decrypt earlier records. Preserve DATA_KEY when changing revisions. Use backward-compatible migrations during overlapping releases.
+5. Run the HTTPS checks below. Monitor instances, build minutes, bandwidth, database usage and failed deploys in the provider dashboards through 31 January 2027. Keep the URLs stable. No external keep-alive or paid failover is configured.
+
+[Render Free](https://render.com/docs/free) sleeps after 15 minutes without inbound traffic. A cold request may take a minute. Intake, reminders and reconciliation pause during sleep. Once awake, the worker resumes from PostgreSQL. Job timing, availability through judging and remaining shared free quota cannot be guaranteed. Check [Neon plan limits](https://neon.com/docs/introduction/plans) as well. The always-on configuration below remains a production target.
+
+### Verify from a clean client
+
+From the checked-out project with dependencies installed, run the following in PowerShell.
+
+```powershell
+$origin = 'https://dellivery-ndr-rescue-a0fm.onrender.com'
+uv run --frozen python scripts/live_check.py $origin
+```
+
+This checks health, pages, a static asset, login barriers and evaluator error responses. To test takeover on the synthetic tenant, append `--exercise` and enter the dedicated desk password at the hidden prompt. That mode consumes one future-delivery example, replays a draft and sends an approved reply. It does not confirm a shipment. Only enter a password after verifying the origin.
+
+## Production target
 
 ```mermaid
 flowchart LR
