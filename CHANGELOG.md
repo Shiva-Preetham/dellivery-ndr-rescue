@@ -37,3 +37,4 @@
 - Phase 7. Added opt-in migrations before serving on the host port and use Render’s external URL if PUBLIC_ORIGIN is absent. All 11 release tests passed.
 - Deployed 0573142 on Render Free with Neon. Verified HTTPS, readiness, Telugu draft replay, handoff and session revocation. A new live TMS tenant passed all six local integration checks including the discarded acknowledgement.
 - Updated the deployment and architecture guides for the running service, documented startup variables and checked all 11 release tests.
+- Passed independent hosted evaluator and browser runs across five reasons and STOP. Checked the live overdue timer, filters, timeline and pagination. Verified 64 local references in 20 Markdown files.

@@ -1,6 +1,6 @@
 # Phase 6 · release evidence
 
-26 December 2026 · IST. **The release candidate is packaged. Live write acceptance is blocked.** Do not substitute offline results for evaluator evidence.
+26 December 2026 · IST. **Historical incident.** Hosted writes were blocked during Phase 6. [Phase 7 verification](phase-7.md) subsequently passed on new sandbox shipments. Earlier uncertain operations retain their own evidence.
 
 ## What changed
 
