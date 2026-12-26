@@ -27,3 +27,4 @@
 - 46 tests passed including three Chrome flows and private replay. The separate hosted test is still blocked. A second live browser check used an imported demo shipment and confirmed the operator reply reached the Telugu customer session.
 - Published example journeys, test evidence, failure disclosures and AI usage. Checked links across 18 Markdown files and parsed 20 Mermaid diagrams.
 - Phase 6. Preserved sanitized upstream status, bounded transient retries to three identical sends with exponential jitter and fresh evidence checks. An ACK or conflict can trigger a second read only. Eight evaluator-to-HTTP failure modes passed in a 50-test local run.
+- Added an allowlisted Docker context, locked production dependencies, container readiness and a GitHub workflow for PostgreSQL, browser and image checks. No hosted TMS credentials or deployment steps in CI.

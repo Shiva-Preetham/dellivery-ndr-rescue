@@ -1,0 +1,70 @@
+name: Verify release
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'tests/**'
+      - 'migrations/**'
+      - 'alembic.ini'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/verify.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: ndr_test
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ndr_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:local-ci-only@127.0.0.1:5432/ndr_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install from lockfile
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install uv==0.11.16
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/tools/bin/uv" sync --locked --python 3.12
+      - name: Static checks
+        run: |
+          uv run --frozen ruff format --check app tests
+          uv run --frozen ruff check app tests
+          for file in app/static/*.js; do node --input-type=module --check < "$file"; done
+      - name: Database, API and Chrome
+        env:
+          RUN_BROWSER: '1'
+          CHROME_CHANNEL: chrome
+        run: uv run --frozen pytest -q --tb=short
+      - name: Build and smoke test release image without external credentials
+        run: |
+          docker build -t rescue:ci .
+          export DATABASE_URL="$TEST_DATABASE_URL"
+          export DATA_KEY="$(uv run --frozen python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
+          export OPS_PASSWORD="$(openssl rand -hex 24)"
+          opts=(--network host -e DATABASE_URL -e DATA_KEY -e OPS_PASSWORD -e PORT=8989 -e PUBLIC_ORIGIN=http://127.0.0.1:8989)
+          docker run --rm "${opts[@]}" rescue:ci alembic upgrade head
+          docker run --rm "${opts[@]}" rescue:ci alembic check
+          docker run --name rescue-ci -d --read-only "${opts[@]}" rescue:ci
+          trap 'docker logs rescue-ci; docker stop rescue-ci' EXIT
+          curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:8989/health/ready
+          curl -fsS http://127.0.0.1:8989/chat | grep -q 'Dellivery Assist'
+          curl -fsS http://127.0.0.1:8989/ops | grep -q 'Desk sign in'
+          curl -fsS http://127.0.0.1:8989/static/chat.js > /dev/null
+          docker exec rescue-ci sh -c 'test "$(id -u)" != 0 && test ! -e .env && test ! -e tests'
