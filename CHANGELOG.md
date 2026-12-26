@@ -38,3 +38,7 @@
 - Deployed 0573142 on Render Free with Neon. Verified HTTPS, readiness, Telugu draft replay, handoff and session revocation. A new live TMS tenant passed all six local integration checks including the discarded acknowledgement.
 - Updated the deployment and architecture guides for the running service, documented startup variables and checked all 11 release tests.
 - Passed independent hosted evaluator and browser runs across five reasons and STOP. Checked the live overdue timer, filters, timeline and pagination. Verified 64 local references in 20 Markdown files.
+
+## 27 December 2026
+
+- Reconciled stale pre-deployment status lines in `docs/engineering-plan.md`, `docs/deployment.md` and `docs/phase-3/decisions.md` with the Phase 7 Render Free and Neon Free deployment evidence. No application code changed.
