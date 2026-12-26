@@ -142,3 +142,41 @@ def test_language_switch_preserves_draft(browser):
         expect(page.locator("#choices")).to_contain_text(label)
         page.locator("#picker form button").click()
     assert not sandbox.calls
+
+
+def test_scenario_matrix(browser):
+    from app import policy
+
+    instance, origin, sandbox = browser
+    page = instance.new_page(viewport={"width": 1024, "height": 800})
+    page.set_default_timeout(6000)
+    page.goto(origin)
+    day = next(d["date"] for d in policy.slots()[1:] if d["slots"])
+    samples = [
+        ("en", day + " morning", "reattempt"),
+        ("hi", "Flat 14, Park Street, near tower, 560038", "address"),
+        ("hinglish", "wapas", "rto"),
+        ("ta", day + " மாலை", "reattempt"),
+        ("te", "ఆన్‌లైన్", "payment-mode"),
+    ]
+    for i, (locale, message, action) in enumerate(samples):
+        if i:
+            page.select_option("#locale", locale)
+            expect(page.locator("#identity")).to_contain_text(
+                ["English", "हिन्दी", "Hinglish", "தமிழ்", "తెలుగు"][i]
+            )
+        else:
+            page.select_option("#locale", "en")
+        page.locator("#scenarios button").nth(i).click()
+        page.click("#newCase" if i else "#launch")
+        expect(page.locator("#identity")).to_contain_text(f"{i:04d}")
+        page.fill("#text", message)
+        page.press("#text", "Enter")
+        expect(page.locator("#actions strong")).to_be_visible()
+        assert len(sandbox.calls) == i
+        page.locator("#actions button").first.click()
+        expect(page.locator("#composer")).to_be_hidden()
+        result = page.request.get(origin + "/api/chat").json()
+        assert result["state"] == "resolved" and result["outcome"] == action
+        assert len(sandbox.calls) == i + 1
+        assert sandbox.calls[-1][:2] == (f"sample-{i:04d}", action)

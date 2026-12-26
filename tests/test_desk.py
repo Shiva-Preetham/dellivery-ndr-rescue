@@ -62,3 +62,30 @@ def test_mixed_queue_and_reclaim(monkeypatch):
     assert held["reclaimable"]
     assert desk.manage(t, row["id"], "new", "claim", held["version"])["mine"]
     assert not dialogue.turn(t, row["id"], "yes")
+
+
+def test_bad_record_does_not_block_following_page(monkeypatch, caplog):
+    server = Sandbox(monkeypatch)
+    t = desk.demo()
+    row = server.add(t, "safe", "CUSTOMER_NOT_REACHABLE")
+    monkeypatch.setattr(tms, "page", lambda *a: ([{"awb": "secret_name", "address": None}, row], 2))
+    desk.sweep(t)
+    assert desk.metrics(t)["contacted"] == 1
+    assert "secret_name" not in caplog.text
+    from app.db import Tenant
+
+    with transaction() as s:
+        assert s.get(Tenant, t).scan_page == 2
+
+
+def test_new_start_cannot_reopen_changed_shipment(monkeypatch):
+    server = Sandbox(monkeypatch)
+    t = tms.tenant_for("example", "eval")
+    server.add(t, "trial", "CUSTOMER_REFUSED")
+    cid, _ = dialogue.start(t, "trial")
+    dialogue.turn(t, cid, "return my order")
+    server.snapshots[t, "trial"]["status"] = "RTO_CONFIRMED"
+    assert dialogue.start(t, "trial") == (cid, [])
+    dialogue.turn(t, cid, "yes")
+    assert not server.calls
+    assert desk.detail(t, cid, "none")["state"] == "closed"

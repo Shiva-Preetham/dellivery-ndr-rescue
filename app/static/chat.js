@@ -91,13 +91,14 @@ async function refresh(){
   try{
     const data=await api('chat');
     if(tick!==epoch)return;
-    if(failures){failures=0;notice();}
+    const restored=failures>0;
+    if(restored){failures=0;notice();}
     if(current&&current.id!==data.id){
       $('picker').close();
       notice('Another tab opened a different chat. Reload to continue.');
       return;
     }
-    if(current?.version!==data.version||current?.state!==data.state)render(data);
+    if(restored||current?.version!==data.version||current?.state!==data.state)render(data);
   }catch(e){
     if(tick!==epoch)return;
     if(e.status===401&&!current)return;

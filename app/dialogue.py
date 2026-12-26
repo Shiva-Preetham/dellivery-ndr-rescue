@@ -39,7 +39,16 @@ def intake(tenant, row, snapshot=None, auto=True):
         customer = row["customer"]
         lang = customer.get("preferred_language")
         brand = row["brand"]
-        if not ndr or not attempted.tzinfo or reason not in OPENERS:
+        city = (row.get("address") or {}).get("city", "")
+        if (
+            not isinstance(brand, str)
+            or not brand.strip()
+            or not isinstance(city, str)
+            or not isinstance(ndr, str)
+            or not ndr
+            or not attempted.tzinfo
+            or reason not in OPENERS
+        ):
             raise ValueError()
     except (TypeError, KeyError, ValueError, AttributeError):
         raise tms.Problem("INVALID_NDR") from None
@@ -58,10 +67,21 @@ def intake(tenant, row, snapshot=None, auto=True):
         if c:
             if c.contact != person.id:
                 raise tms.Problem("IDENTITY_CHANGED", 409)
-            return c.id, [] if person.suppressed else [
-                m["text"] for m in messages(s, c) if m["role"] == "bot"
-            ][:1]
-        active = row.get("status", "open") == "open" and (not snapshot or snapshot["status"] == "NDR")
+            if person.suppressed or c.owner or c.state not in ("collect", "confirm"):
+                return c.id, []
+            if snapshot and (
+                not operations.eligible(snapshot, "reattempt")
+                or snapshot.get("payment_mode") == "PREPAID_PENDING"
+                or any(e.get("event") == "ADDRESS_UPDATED" for e in snapshot["timeline"])
+            ):
+                c.state = "closed"
+                c.draft = None
+                audit(s, c, "externally_changed")
+                return c.id, []
+            return c.id, [m["text"] for m in messages(s, c) if m["role"] == "bot"][-1:]
+        active = row.get("status", "open") == "open" and (
+            not snapshot or operations.eligible(snapshot, "reattempt")
+        )
         state = "stopped" if person.suppressed else ("collect" if active else "closed")
         if snapshot and (
             snapshot.get("payment_mode") == "PREPAID_PENDING"
@@ -79,7 +99,7 @@ def intake(tenant, row, snapshot=None, auto=True):
             attempted=attempted,
             language=lang if lang in LANGS else "en",
             state=state,
-            context=seal({"awb": awb, "city": row.get("address", {}).get("city", "")}),
+            context=seal({"awb": awb, "city": city}),
         )
         s.add(c)
         s.flush()

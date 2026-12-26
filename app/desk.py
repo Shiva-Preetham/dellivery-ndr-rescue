@@ -1,5 +1,6 @@
 """Background intake and desk operations. No TMS requests from dashboard refreshes."""
 
+import logging
 from datetime import timedelta
 from statistics import median
 
@@ -57,7 +58,13 @@ def sweep(t):
     if number:
         rows, nxt = tms.page(t, number)
         for row in rows:
-            dialogue.intake(t, row, auto=False)
+            try:
+                dialogue.intake(t, row, auto=False)
+            except tms.Problem as exc:
+                if exc.code not in {"INVALID_NDR", "INVALID_AWB", "IDENTITY_CHANGED", "NDR_MISMATCH"}:
+                    raise
+                # One unusable record must not starve later pages. Revisit on the next scan.
+                logging.getLogger("ndr").warning("Skipped TMS record on page %d (%s)", number, exc.code)
         with transaction() as s:
             tenant = s.get(Tenant, t, with_for_update=True)
             if tenant.scan_page == number:
@@ -281,7 +288,7 @@ def manage(t, cid, owner, action, version, reply=None):
             raise tms.Problem("NOT_OWNER", 403)
         elif action == "release":
             c.owner = None
-            if c.state != "review":
+            if c.state not in ("review", "resolved", "closed"):
                 c.state = "waiting"
         elif action == "reply":
             if reply not in SAFE_REPLIES:
