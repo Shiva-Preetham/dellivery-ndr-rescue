@@ -115,6 +115,9 @@ def request(tenant, path, *, body=None, key=None, params=None, priority="normal"
                 raise Problem("MALFORMED_TMS")
             if resp.status_code in (400, 401, 403, 404, 409, 422):
                 raise Problem("TMS_" + str(resp.status_code), resp.status_code)
+            if 500 <= resp.status_code < 600 and (write or i == 2):
+                # Keep the origin status for the ledger, never the upstream response body.
+                raise Problem(f"TMS_{resp.status_code}")
             if write or i == 2 or resp.status_code < 500:
                 raise Problem("TMS_UNCERTAIN")
         time.sleep(random.uniform(0, 0.25 * 2**i))
@@ -122,11 +125,13 @@ def request(tenant, path, *, body=None, key=None, params=None, priority="normal"
 
 
 def check_awb(awb):
-    if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", awb):
+    if not isinstance(awb, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", awb):
         raise Problem("INVALID_AWB", 422)
 
 
 def page(tenant, number=1, status="open"):
+    if type(number) is not int or number < 1 or status not in ("open", "closed"):
+        raise Problem("INVALID_PAGE", 422)
     data = request(
         tenant, "ndr", params={"status": status, "page": number, "per_page": 50}, priority="scan"
     )
@@ -160,7 +165,10 @@ def shipment(tenant, awb, urgent=False):
     result = request(tenant, "shipments/" + awb, priority="urgent" if urgent else "normal")
     if (
         result.get("awb") != awb
+        or not isinstance(result.get("status"), str)
         or not isinstance(result.get("timeline"), list)
+        or any(not isinstance(e, dict) or not isinstance(e.get("event"), str) for e in result["timeline"])
+        or (result.get("address") is not None and not isinstance(result["address"], dict))
         or not isinstance(result.get("opted_out"), bool)
     ):
         raise Problem("INCOMPLETE_SHIPMENT")

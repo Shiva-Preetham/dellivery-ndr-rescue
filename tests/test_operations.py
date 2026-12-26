@@ -61,9 +61,9 @@ def test_stale_ack(monkeypatch, queued):
     monkeypatch.setattr(tms, "shipment", lambda *a: {"status": "NDR", "timeline": [], "opted_out": False})
     monkeypatch.setattr(tms, "write", lambda *args: calls.append(args[-1]))
     assert operations.execute(queued) == "REVIEW"
-    assert len(calls) == 2 and len(set(calls)) == 1
+    assert len(calls) == 1
     assert operations.execute(queued) == "REVIEW"
-    assert len(calls) == 2
+    assert len(calls) == 1
 
 
 def test_expired_lease_never_resends(queued, monkeypatch):

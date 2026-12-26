@@ -180,17 +180,29 @@ def execute(op_id, verify_only=False):
                 return finish(op, "FAILED", "EXPIRED_TARGET")
         if baseline is None:
             return finish(op, "REVIEW", "MISSING_BASELINE")
-        for index in range(2):
-            if not verify_only:
+        # Never retry an acknowledgement or conflict as a write. A stale read can
+        # catch up on the second observation. A 5xx is ambiguous until read-back.
+        allow_send = not verify_only
+        failure = None
+        for index in range(3):
+            if index:
+                time.sleep(random.uniform(0.25, 0.6) * 2 ** (index - 1))
+            if allow_send:
+                if not valid_target(op.action, payload):
+                    return finish(op, "REVIEW", "EXPIRED_TARGET")
                 if not authorize(op, baseline):
                     return finish(op, "REVIEW" if index else "CANCELLED", "OWNERSHIP_CHANGED")
                 try:
                     tms.write(op.tenant, awb, op.action, payload, op.remote_key)
                     record(op, "write", "ACK")
+                    allow_send = False
+                    failure = None
                 except tms.Problem as exc:
                     record(op, "write", exc.code)
                     if not index and exc.status in (400, 401, 403, 404, 422):
                         return finish(op, "FAILED", exc.code)
+                    failure = exc.code
+                    allow_send = exc.code.startswith("TMS_5") or exc.code == "TMS_UNREACHABLE"
             fresh = read()
             delta = count_effect(fresh, op.action) - count_effect(baseline, op.action)
             exact = matches(fresh, op.action, payload)
@@ -199,10 +211,9 @@ def execute(op_id, verify_only=False):
                 return finish(op, "SUCCEEDED")
             if verify_only or delta or fresh != baseline or not valid_target(op.action, payload):
                 break
-            # Replay at most once, same confirmed body and key, only on unchanged evidence.
-            if not index:
-                time.sleep(random.uniform(0.25, 0.6))
-        return finish(op, "REVIEW", "AMBIGUOUS_EFFECT")
+            if not allow_send and index >= 1:
+                break
+        return finish(op, "REVIEW", failure or "AMBIGUOUS_EFFECT")
     except tms.Problem as exc:
         record(op, "uncertain", exc.code)
         return finish(op, "UNKNOWN", exc.code)
