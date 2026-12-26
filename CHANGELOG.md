@@ -23,3 +23,4 @@
 - Added backoff before same-key retry, delayed read-only recovery and a regression test for one durable late receipt. 33 default tests passed. Hosted retest with simulated lost acknowledgement blocked by tenant provisioning HTTP 500. A separate real POST returned 500 twice, with two unchanged reads and an honest review state.
 - Added negation, competing action and STOP precedence tests. Filtering by authored terms exposed three Tamil prepaid misses. Added support for the inflected word and reran the pilot. 43 tests passed including Chrome and 300 example outcomes. Live test excluded.
 - Documented implementation differences from the original schema and API proposals, recorded tradeoffs and risks and parsed 18 Mermaid diagrams across the repository.
+- Added PowerShell setup, variable reference, deployment and rollback checks and a milestone tracker with remaining gates. Parsed the PowerShell blocks and checked dependency lock consistency.

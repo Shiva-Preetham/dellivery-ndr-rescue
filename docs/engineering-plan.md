@@ -58,3 +58,38 @@ At 11:40 IST on 25 December there are 36 h 19 min to the internal cutoff and 60 
 - 27 Dec, 3–5 hours plus contingency. Re-test a clean checkout and deployment, resolve defects, verify actual URLs, rehearse one incident and AI judgment for the independent walkthrough. Aim to leave several hours before the 23:59 IST portal cutoff.
 
 Drop voice, CSV, elaborate brand management and styling extras first. If the remote model is unreliable, keep safe local classification and explicit controls. If uncertain about a write, show review and never invent a completion. Missing live functionality must be disclosed. The dashboard locks links on submission. No submission or paid resources are part of the local engineering workflow.
+
+## Implementation tracker · 26 December 2026
+
+The participant owns each item and must review AI-assisted work. Status below records engineering evidence only. The projected schedule above is historical. At 14:44 IST about 33 hours 15 minutes remained to the signed-in deadline and 9 hours 15 minutes to the internal cutoff. Prioritize independent review, one hosted retest and an approved deployment. Allow 2–3 focused hours for setup and review, 2–4 hours for host setup if approved, 1–2 hours for smoke tests and at least 3 hours next day for defects and submission review. An upstream outage may exceed this buffer.
+
+| Task | Priority | Owner | Status | Dependency | Verification evidence |
+|---|---|---|---|---|---|
+| Discovery and designs | P0 | Participant | Drafted | Actual assignment | discovery.md, ARCHITECTURE.md and diagrams |
+| Runtime and schema | P0 | Participant | Local checks passed | PostgreSQL | 72d1547, migrations and drift check |
+| Transport and quota | P0 | Participant | Live reads passed, hosted POST retest blocked | Demo tenant | 2a1e5e6, 6579911, test_tms |
+| Durable intent | P0 | Participant | Local race and late read passed | Transport | 076624c, daeb6a1, test_operations |
+| Five journeys and localization | P0 | Participant | Offline regression passed | Intent and policy | fde8ece, 00ab7fc, test_pilot |
+| Grading and session guards | P0 | Participant | Tested locally | Case service | eacffeb, 574ec6a, test_api |
+| Chat and slot picker | P0 | Participant | Chrome tests passed | Session API | 282db55, test_browser |
+| Operations and deadlines | P0 | Participant | Two-session Chrome test passed | Desk API | b154052, test_browser, test_desk |
+| Hosted verification | P0 | Participant | Blocked on repeat | Hosted TMS writes | 25 Dec six successful cases, 26 Dec HTTP 500 and unchanged reads |
+| Public deployment and walkthrough | P0 | Participant | Pending | Approved host, final review | No public URL or submission claimed |
+
+## Directory responsibilities
+
+| Path | Responsibility |
+|---|---|
+| app/main.py, app/api.py | Application lifecycle, typed schemas, security middleware, browser and grading endpoints |
+| app/config.py, app/db.py | Settings, authenticated encryption, ORM, unit of work, ordered audit |
+| migrations/versions | Reviewable PostgreSQL schema history under Alembic |
+| app/tms.py, app/operations.py | Fixed-host integration, quotas, persistent commands, leases and reconciliation |
+| app/language.py, app/policy.py, app/dialogue.py | Advisory intent, five-language copy, deterministic extraction, consent and conversational state |
+| app/desk.py | Feed, follow-ups, ownership, reports and metrics |
+| app/templates, app/static | HTML shell, customer and desk controllers, shared fetch helpers, responsive CSS and van illustration |
+| tests | Unit and PostgreSQL integration tests, isolated adapter and optional Chrome, private replay and live suites |
+| docs/phase-2, docs/phase-3 | Research history, proposals, decisions and recovery diagrams |
+| pyproject.toml, uv.lock, .env.example, alembic.ini | Runtime, dependency resolution, configuration contract and migrations |
+| docs/deployment.md | Single-service deployment and rollback procedure. No provider-specific deployment created |
+
+Detailed commands and test isolation are in [CONTRIBUTING](../CONTRIBUTING.md). The [current interfaces](../ARCHITECTURE.md) supersede the original schema proposal.
