@@ -33,3 +33,4 @@
 - Verified the same session cookie, ordered transcript, pending confirmation and request deduplication after replacing Uvicorn. Rechecked two held bookings without resending. A fresh live browser booking returned three TMS 500s and three unchanged reads and stayed in review.
 - Checked guarded release settings, migration revisions and credential decryption. The local preflight passed real feed, NDR and shipment consistency checks without a TMS write.
 - Verified that a persistent 500 leaves one stable key across three attempts, a localized Telugu review after reload, no active confirm button and an accessible opt-out. Removed the duplicate overlay from this flow.
+- 68 tests passed locally with 300 public example outcomes, five Chrome tests and a process restart. Linux CI passed on 082b128. Final hosted tenant provisioning still returned 500. Verified 19 Markdown files and 20 diagrams.

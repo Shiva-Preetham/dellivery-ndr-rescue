@@ -267,7 +267,7 @@ sequenceDiagram
     W->>DB: Verified receipt without retry
   else Completely unchanged snapshot
     W->>DB: Wait with jitter and recheck ownership
-    W->>T: At most one replay using same body and key
+    W->>T: Up to two retries for transport or 5xx failure with same body and key
     W->>T: Read again before deciding
   else Conflict or incomplete evidence
     W->>DB: Hold for review or read-only recovery
@@ -288,6 +288,6 @@ stateDiagram-v2
   EXECUTING --> EXECUTING: expired lease, read only
 ```
 
-The adapter reserves calls per tenant across scans and writes, allowing up to 20 for background intake, 26 for ordinary activity and 30 including urgent calls in 60 seconds. A 429 pauses the tenant. GET uses up to three attempts with jittered backoff on transport errors and server failures. The adapter sends each POST once per explicit dispatch. A changed body needs a new proposal and cannot reuse a key. A committed address, payment change or withdrawal may leave the NDR open. Re-ingestion reuses the tenant and NDR identity.
+The adapter reserves calls per tenant across scans and writes, allowing up to 20 for background intake, 26 for ordinary activity and 30 including urgent calls in 60 seconds. A 429 pauses the tenant. GET uses up to three attempts with jittered backoff on transport errors and server failures. The adapter sends each POST once per explicit dispatch. The ledger permits up to three total sends after transport or server failure with identical evidence, fixed body, fixed key and exponential jitter. A stale acknowledgement or conflict permits another read only. A changed body needs a new proposal and cannot reuse a key. A committed address, payment change or withdrawal may leave the NDR open. Re-ingestion reuses the tenant and NDR identity.
 
 The lease is 100 seconds. The worker checks pending rows older than 90 seconds, expired claims and unknown operations. Missing baseline means review. Delayed reads back off and stop automatic recovery after three generations. No new key on restart. Never use an operator verification to send a second booking. A crash before an outbound call may require manual handling. Shipment evidence lacks an operation identifier, so a concurrent identical external change cannot be attributed with certainty.

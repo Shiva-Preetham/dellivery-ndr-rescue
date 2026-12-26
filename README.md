@@ -1,10 +1,12 @@
 # Dellivery NDR Rescue
 
-**India AI Open · Forward Deployed Engineer · Build** · Phase 5 local review
+**India AI Open · Forward Deployed Engineer · Build** · Phase 6 release candidate
 
 When a delivery fails, a customer can choose a new window, fix an address, confirm a return, request online payment or stop messages. The desk can take over a chat and inspect every attempted change. A customer sees a successful change only after a fresh shipment read verifies it.
 
-**Current release gate · 26 December 2026.** Local tests passed. The hosted sandbox served shipments but returned HTTP 500 during the latest tenant creation and booking checks. Affected cases are in review. Hosted write acceptance needs a new passing run. No public deployment or competition submission is claimed.
+**Current release gate · 26 December 2026.** The [Linux image and Chrome checks](https://github.com/Shiva-Preetham/dellivery-ndr-rescue/actions/runs/51928308625) passed. The hosted sandbox served all 2,000 demo shipments but returned HTTP 500 during the latest tenant creation and booking checks. Affected cases are in review. Hosted write acceptance needs a new passing run. No public deployment or competition submission is claimed.
+
+[Phase 6 results and recovery plan](docs/phase-6.md) · [Deploy the container](docs/deployment.md#docker-release-path)
 
 ## Try it locally
 
@@ -13,6 +15,7 @@ Follow [Windows setup, configuration and tests](CONTRIBUTING.md) for Python 3.12
 ```powershell
 uv sync --frozen
 uv run alembic upgrade head
+uv run python -m app.preflight --local
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8765 --no-access-log
 ```
 
@@ -37,11 +40,12 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8765 --no-access-log
 | When | Evidence | Result |
 |---|---|---|
 | 25 Dec · 6579911 | Hosted TMS through the two evaluation routes, six distinct shipments | All five reasons plus STOP verified with one matching effect each after repeat confirmations |
-| 26 Dec · 0e5b585 | Local PostgreSQL, browser and regression suite, live mutation switch off | 46 passed, one opt-in live test skipped, one Starlette TestClient deprecation warning |
+| 26 Dec · 082b128 | Local PostgreSQL, browser and regression suite, live mutation switch off | 68 passed, one opt-in live test skipped, one Starlette TestClient deprecation warning |
 | 26 Dec · same run | Private public-example replay inside one of those tests | 300 of 300 outcome checks with simulated transport, Monday anchor and controlled clock. These examples informed development. No hidden-test or general accuracy claim |
-| 26 Dec | Three Chrome tests with fixture transport | Mobile Telugu confirmation across reload, multi-session takeover and timer, language switching through all five picker locales |
+| 26 Dec | Five Chrome tests with fixture transport | Mobile Telugu confirmation across reload, multi-session takeover and timer, language switching, every recovery type and sustained 500 handling |
 | 26 Dec | Local server using the demo tenant | Imported TMS pages, persisted a Telugu proposal, showed unverified write attempts on the desk, delivered a Telugu operator response across sessions |
-| 26 Dec | Separate repeat of hosted test with a simulated lost acknowledgement added | Blocked at tenant creation with HTTP 500 before acknowledgement loss could run. Independent booking attempt returned 500 twice with unchanged reads. Lost acknowledgement and delayed recovery passed in controlled tests |
+| 26 Dec | Separate repeat of hosted test with a simulated lost acknowledgement added | Blocked at tenant creation with HTTP 500 before acknowledgement loss could run. The latest independent booking returned 500 three times with unchanged reads. Lost acknowledgement and delayed recovery passed in controlled tests |
+| 26 Dec | Restart and release packaging | Separate Uvicorn processes restored the same grant and draft. Linux image ran under a non-root UID with a read-only filesystem |
 | 26 Dec | Ruff, lockfile and Alembic checks | Clean lint, consistent lock and no model drift |
 
 ## Engineering and AI usage

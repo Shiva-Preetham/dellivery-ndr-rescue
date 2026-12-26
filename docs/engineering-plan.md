@@ -90,6 +90,6 @@ The participant owns each item and must review AI-assisted work. Status below re
 | tests | Unit and PostgreSQL integration tests, isolated adapter and optional Chrome, private replay and live suites |
 | docs/phase-2, docs/phase-3 | Research history, proposals, decisions and recovery diagrams |
 | pyproject.toml, uv.lock, .env.example, alembic.ini | Runtime, dependency resolution, configuration contract and migrations |
-| docs/deployment.md | Single-service deployment and rollback procedure. No provider-specific deployment created |
+| docs/deployment.md | Single-service deployment, root Dockerfile, migration and rollback procedure. See the Phase 6 release record |
 
 Detailed commands and test isolation are in [CONTRIBUTING](../CONTRIBUTING.md). The [current interfaces](../ARCHITECTURE.md) supersede the original schema proposal.
