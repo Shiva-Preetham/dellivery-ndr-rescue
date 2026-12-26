@@ -1,6 +1,6 @@
 import logging
 import time
-from collections import defaultdict, deque
+from collections import OrderedDict, deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 from threading import Event, Thread
@@ -47,7 +47,7 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
 app.include_router(api)
 templates = Jinja2Templates(directory=ROOT / "templates")
 app.mount("/static", StaticFiles(directory=ROOT / "static", check_dir=False), name="static")
-limits = defaultdict(deque)
+limits = OrderedDict()
 
 
 def error(code, status, wait=0):
@@ -56,8 +56,7 @@ def error(code, status, wait=0):
     )
 
 
-@app.middleware("http")
-async def safety(request: Request, call_next):
+def admission(request: Request):
     path = request.url.path
     if path.startswith("/api/") and request.method != "GET":
         if not path.startswith("/api/eval/") and (
@@ -66,7 +65,7 @@ async def safety(request: Request, call_next):
             return error("ORIGIN_REQUIRED", 403)
         if (
             request.method == "POST"
-            and request.headers.get("content-type", "").split(";")[0] != "application/json"
+            and request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json"
         ):
             return error("JSON_REQUIRED", 415)
         size = request.headers.get("content-length", "")
@@ -74,16 +73,35 @@ async def safety(request: Request, call_next):
             return error("LENGTH_REQUIRED", 411)
         if size and (not size.isdecimal() or len(size) > 12 or int(size) > 16384):
             return error("BODY_TOO_LARGE", 413)
-        if path in {"/api/demo/session", "/api/ops/session", "/api/eval/conversations"}:
-            budget = limits[(request.client.host if request.client else "", path)]
+        if request.method == "POST":
+            group = (
+                path
+                if path in {"/api/demo/session", "/api/ops/session", "/api/eval/conversations"}
+                else "turns"
+            )
+            # STOP is authenticated by the session, same-origin header and case binding.
+            if path == "/api/chat/stop":
+                return None
+            key = (request.client.host if request.client else "", group)
+            budget = limits.setdefault(key, deque())
+            limits.move_to_end(key)
+            if len(limits) > 8192:
+                limits.popitem(last=False)
             stamp = time.monotonic()
             while budget and stamp - budget[0] >= 60:
                 budget.popleft()
-            if len(budget) >= (60 if "eval" in path else 10):
-                return error("RATE_LIMIT", 429, 60)
+            if len(budget) >= (180 if group == "turns" else 60 if "eval" in path else 10):
+                return error("RATE_LIMIT", 429, max(1, 61 - int(stamp - budget[0])))
             budget.append(stamp)
+    return None
+
+
+@app.middleware("http")
+async def safety(request: Request, call_next):
     try:
-        response = await call_next(request)
+        response = admission(request)
+        if response is None:
+            response = await call_next(request)
     except Exception as exc:  # noqa: BLE001 - do not expose upstream payloads or auth data
         log.error("Request failed: %s", type(exc).__name__)
         response = error("TEMPORARILY_UNAVAILABLE", 503)
@@ -95,6 +113,8 @@ async def safety(request: Request, call_next):
             "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
         }
     )
+    if settings.public_origin.startswith("https://"):
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
     return response
 
 

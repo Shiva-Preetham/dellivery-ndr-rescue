@@ -197,7 +197,10 @@ class Reservation(Base):
     __table_args__ = (Index("quota_window", "tenant", "created"),)
 
 
-url = settings.database_url.get_secret_value().replace("postgresql://", "postgresql+psycopg://", 1)
+url = settings.database_url.get_secret_value()
+for scheme in ("postgres://", "postgresql://"):
+    if url.startswith(scheme):
+        url = "postgresql+psycopg://" + url.removeprefix(scheme)
 engine = create_engine(url, pool_pre_ping=True, hide_parameters=True)
 Session = sessionmaker(engine, expire_on_commit=False)
 

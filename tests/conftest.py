@@ -37,6 +37,9 @@ def migrations():
 @pytest.fixture(autouse=True)
 def clean(migrations):
     from app.db import Base, engine
+    from app.main import limits
+
+    limits.clear()
 
     with engine.begin() as conn:
         for table in reversed(Base.metadata.sorted_tables):
