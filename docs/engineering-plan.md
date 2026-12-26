@@ -73,8 +73,8 @@ The participant owns each item and must review AI-assisted work. Status below re
 | Grading and session guards | P0 | Participant | Tested locally | Case service | eacffeb, 574ec6a, test_api |
 | Chat and slot picker | P0 | Participant | Chrome tests passed | Session API | 282db55, test_browser |
 | Operations and deadlines | P0 | Participant | Two-session Chrome test passed | Desk API | b154052, test_browser, test_desk |
-| Hosted verification | P0 | Participant | Blocked on repeat | Hosted TMS writes | 25 Dec six successful cases, 26 Dec HTTP 500 and unchanged reads |
-| Public deployment and walkthrough | P0 | Participant | Pending | Approved host, final review | No public URL or submission claimed |
+| Hosted verification | P0 | Participant | Passed (Phase 7) | Hosted TMS writes | 25 Dec six cases, 26 Dec HTTP 500 incident, then [Phase 7](phase-7.md) recovery passed on new shipments |
+| Public deployment and walkthrough | P0 | Participant | Live on Render Free; submission and walkthrough open | Final review, portal attestation | [Live deployment](phase-7.md) verified over HTTPS; no submission claimed |
 
 ## Directory responsibilities
 
@@ -90,6 +90,6 @@ The participant owns each item and must review AI-assisted work. Status below re
 | tests | Unit and PostgreSQL integration tests, isolated adapter and optional Chrome, private replay and live suites |
 | docs/phase-2, docs/phase-3 | Research history, proposals, decisions and recovery diagrams |
 | pyproject.toml, uv.lock, .env.example, alembic.ini | Runtime, dependency resolution, configuration contract and migrations |
-| docs/deployment.md | Single-service deployment, root Dockerfile, migration and rollback procedure. See the Phase 6 release record |
+| docs/deployment.md | Single-service deployment, root Dockerfile, migration and rollback procedure. See the [Phase 7 release record](phase-7.md) |
 
 Detailed commands and test isolation are in [CONTRIBUTING](../CONTRIBUTING.md). The [current interfaces](../ARCHITECTURE.md) supersede the original schema proposal.
